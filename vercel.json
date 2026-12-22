@@ -1,0 +1,37 @@
+{
+  "trailingSlash": true,
+  "rewrites": [
+    {
+      "source": "/overview/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/machine/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/powers/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/timeline/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/industry/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/population/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/figures/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/quiz/",
+      "destination": "/index.html"
+    }
+  ]
+}

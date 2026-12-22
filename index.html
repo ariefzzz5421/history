@@ -13,26 +13,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=facf4fed15">
+<link rel="stylesheet" href="/assets/css/explore.css?v=51fe64aba2">
+<link rel="stylesheet" href="/assets/css/journey.css?v=bc64117a80">
 </head>
-<body>
+<body class="history-home">
 
 <div id="progress"></div>
 <canvas id="stars"></canvas>
 
 <nav id="nav">
-  <a class="brand" href="#hero"><span class="logo" id="logoMount"></span><b>History</b></a>
-  <div class="navlinks">
-    <a href="#machine" data-id="Mesin Waktu">Time Machine</a>
-    <a href="#powers" data-id="Kekuatan Dominan">Dominant Powers</a>
-    <a href="#timeline" data-id="Linimasa">Timeline</a>
-    <a href="#figures" data-id="Tokoh">Figures</a>
-    <a href="#quiz" data-id="Kuis">Quiz</a>
-  </div>
-  <a class="route" href="/agama" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
-  <div class="languages"></div>
-  <button id="menu" aria-label="Menu" aria-expanded="false">☰</button>
-</nav>
+  <a class="brand" href="/"><span class="logo" id="logoMount"></span><b>History</b></a>
+<button id="menu" aria-label="Menu" aria-controls="sections" aria-expanded="false"></button></nav>
 
 <!-- ===================== HERO ===================== -->
 <header id="hero">
@@ -57,11 +49,24 @@
       <div class="hstat"><b id="s4">0</b><span data-id="Titik balik">Turning points</span></div>
     </div>
 
-    <p class="scroll-hint" data-id="Gulir">Scroll</p>
+
   </div>
 </header>
 
 <main>
+<section id="overview">
+  <div class="wrap">
+    <h2 class="eyebrow map-title"><a href="/overview/" data-id="Peta historis">Historical map</a><span>10 000 BC — 2026</span></h2>
+    <div id="worldJourney"></div>
+    <h2 class="title" data-id="Sejarah dalam satu pandangan">History at a glance</h2>
+    <p class="lede" data-id="Pilih era untuk menelusuri 64 peristiwa. Ikon menandai awal era. Setiap garis kecil mewakili satu titik waktu, dari 10 000 BC hingga 2026.">Explore 64 events by era. Icons mark each era’s start. Each tick represents a stop from 10 000 BC to 2026.</p>
+    <div class="historical-view">
+      <div id="eraTrack"></div>
+      <div id="milestones"></div>
+      <div id="moment"></div>
+    </div>
+  </div>
+</section>
 
 <!-- ===================== TIME MACHINE ===================== -->
 <section id="machine">
@@ -150,6 +155,7 @@
       to the first machine that could hold a conversation.
     </p>
 
+    <button class="tbtn" id="locateTime" data-id="Jelajahi peta waktu ↑">Explore the timeline map ↑</button>
     <div class="tl" id="tl"><div class="tl-line" id="tlLine"></div></div>
   </div>
 </section>
@@ -253,12 +259,14 @@
   </div>
 </div>
 
-<script src="assets/js/data.js"></script>
+<script src="/assets/js/data.js?v=b1657e0f9d"></script>
 <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/><path class="mute" d="M2 2l20 20"/></svg></button>
-<script src="assets/js/archive.js"></script>
-<script src="assets/js/collection.js"></script>
-<script src="assets/js/shell.js"></script>
-<script src="assets/js/home.js"></script>
-<script src="assets/js/app.js"></script>
+<script src="/assets/js/archive.js?v=7e7f3c2ee1"></script>
+<script src="/assets/js/collection.js?v=7b53e06c62"></script>
+<script src="/assets/js/shell.js?v=88c9b00c64"></script>
+<script src="/assets/js/journey.js?v=70d649e79a"></script>
+<script src="/assets/js/home.js?v=c7fef4cf2f"></script>
+<script src="/assets/js/app.js?v=04a68cb2a6"></script>
+<script src="/assets/js/explore.js?v=785f877934"></script>
 </body>
 </html>

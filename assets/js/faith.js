@@ -49,31 +49,86 @@ const records=`~9600 BC|0|A|Göbekli_Tepe|pillars tower|Göbekli Tepe|Komunitas 
 1926|3+|H|Nahdlatul_Ulama|demak kudus|Organisasi Islam modern|Ulama mendirikan Nahdlatul Ulama di Surabaya. Jaringan pesantren turut membentuk kehidupan sosial di Jawa Timur.|Modern Muslim associations|Scholars founded Nahdlatul Ulama in Surabaya. Boarding school networks helped shape social life in East Java.`.split('\n').map(row=>{
   const [date,lane,type,key,objects,id,desc,en,english]=row.split('|');
   const century=Math.ceil(parseInt(date.replace('~',''))/100)*(date.endsWith('BC')?-1:1);
-  return {date,lane:+lane[0],regional:lane.includes('+'),type,key,items:objects.split(' '),title:tr(id,en),text:tr(desc,english),century};
-}).sort((a,b)=>a.century-b.century);
+  return {date,year:parseInt(date.replace('~',''))*(date.endsWith('BC')?-1:1),lane:+lane[0],regional:lane.includes('+'),type,key,items:objects.split(' '),title:tr(id,en),text:tr(desc,english),century};
+}).sort((a,b)=>a.year-b.year);
 
 const routes=[
- ['#e6b450','M301 169 Q320 130 357 160',tr('Pembuangan · Yerusalem → Babilonia','Exile · Jerusalem → Babylon')],
- ['#b6cbd5','M301 169 Q243 105 165 109 Q120 95 61 133',tr('Diaspora · Mediterania → Iberia','Diaspora · Mediterranean → Iberia')],
- ['#c99d83','M357 160 Q421 76 494 123 T742 151',tr('Jalur Sutra · Mesopotamia → Asia Timur','Silk Road · Mesopotamia → East Asia')],
- ['#98beab','M329 231 L352 285 Q426 257 545 306 Q607 274 662 330 L717 382 L763 407 L851 378',tr('Rempah · Arab → India → Nusantara','Spices · Arabia → India → Archipelago')]
+ ['#e6b450','M301 169 Q320 130 357 160',tr('Pembuangan · Yerusalem → Babilonia','Exile · Jerusalem → Babylon'),-586],
+ ['#b6cbd5','M301 169 Q243 105 165 109 Q120 95 61 133',tr('Diaspora · Mediterania → Iberia','Diaspora · Mediterranean → Iberia'),70],
+ ['#c99d83','M357 160 Q421 76 494 123 T742 151',tr('Jalur Sutra · Mesopotamia → Asia Timur','Silk Road · Mesopotamia → East Asia'),-150],
+ ['#98beab','M329 231 L352 285 Q426 257 545 306 Q607 274 662 330 L717 382 L763 407 L851 378',tr('Rempah · Arab → India → Nusantara','Spices · Arabia → India → Archipelago'),1025]
 ];
-const pins=[
- [301,169,'Levant',-13,29],[357,160,'Mesopotamia',7,22],[329,231,tr('Arab','Arabia'),9,-6],
- [61,133,'Iberia',-30,29],[165,109,tr('Roma','Rome'),-18,-15],[545,306,'India',-30,-32],
- [494,123,'Samarkand',-52,-17],[742,151,'Chang’an',12,0],[662,330,'Pasai',-57,22],
- [763,407,'Kediri',-29,27],[851,378,'Maluku',-21,-19]
-];
+const locations={
+    "Göbekli_Tepe":[38.9,37.2,"Göbekli Tepe"],
+    "Tower_of_Jericho":[35.45,31.86,tr("Yerikho","Jericho")],
+    "Sumer":[45.6,31.3,tr("Sumeria","Sumer")],
+    "Ancient_Egypt":[31,26,tr("Mesir","Egypt")],
+    "Akkadian_language":[44,33,"Akkad"],
+    "Patriarchal_age":[35,32,tr("Kanaan","Canaan")],
+    "Atenism":[30.9,27.6,"Amarna"],
+    "Merneptah_Stele":[32.6,25.7,"Thebes"],
+    "Solomon's_Temple":[35.2,31.8,tr("Yerusalem","Jerusalem")],
+    "History_of_ancient_Israel_and_Judah":[35.2,32.3,"Samaria"],
+    "Babylonian_captivity":[44.4,32.5,tr("Babilonia","Babylon")],
+    "Deutero-Isaiah":[44.4,32.5,tr("Babilonia","Babylon")],
+    "Second_Temple":[35.2,31.8,tr("Yerusalem","Jerusalem")],
+    "Dead_Sea_Scrolls":[35.46,31.74,"Qumran"],
+    "Nativity_of_Jesus":[35.2,31.7,tr("Betlehem","Bethlehem")],
+    "Historical_Jesus":[35.2,31.8,tr("Yerusalem","Jerusalem")],
+    "Pauline_epistles":[22.93,37.94,tr("Korintus","Corinth")],
+    "Siege_of_Jerusalem_(70_CE)":[35.2,31.8,tr("Yerusalem","Jerusalem")],
+    "First_Council_of_Nicaea":[29.72,40.43,tr("Nicea","Nicaea")],
+    "Jerusalem_Talmud":[35.5,32.8,tr("Galilea","Galilee")],
+    "Talmud":[44.4,32,tr("Babilonia","Babylon")],
+    "Pre-Islamic_Arabia":[40,23,tr("Arab","Arabia")],
+    "Muhammad's_first_revelation":[39.8,21.4,tr("Makkah","Mecca")],
+    "Constitution_of_Medina":[39.6,24.5,tr("Madinah","Medina")],
+    "Rashidun_Caliphate":[39.6,24.5,tr("Madinah","Medina")],
+    "Umayyad_Caliphate":[36.3,33.5,tr("Damaskus","Damascus")],
+    "House_of_Wisdom":[44.4,33.3,"Baghdad"],
+    "Caliphate_of_Córdoba":[-4.78,37.88,"Córdoba"],
+    "Golden_age_of_Jewish_culture_in_Spain":[-4.78,37.88,"Córdoba"],
+    "Indian_Ocean_trade":[76,10,tr("Pesisir India","Indian coast")],
+    "East–West_Schism":[29,41,tr("Konstantinopel","Constantinople")],
+    "id:Fatimah_binti_Maimun":[112.6,-7.1,"Leran"],
+    "id:Prasasti_Hantang":[112,-7.8,"Kadiri"],
+    "Maimonides":[31.2,30,tr("Kairo","Cairo")],
+    "Samudera_Pasai_Sultanate":[97.2,5.1,"Pasai"],
+    "Demak_Sultanate":[110.6,-6.9,"Demak"],
+    "Wali_Sanga":[110.8,-6.8,tr("Jawa","Java")],
+    "Reformation":[12.6,51.9,"Wittenberg"],
+    "Christianity_in_Indonesia":[127.4,0.8,"Maluku"],
+    "The_Holocaust":[19.2,50,tr("Eropa Tengah","Central Europe")],
+    "Second_Vatican_Council":[12.45,41.9,tr("Vatikan","Vatican")],
+    "Nahdlatul_Ulama":[112.75,-7.26,"Surabaya"]
+  };
+const emblems=['classical','menorah','cross','crescent'];
 $('#map').innerHTML=`<h2>${tr('Persebaran & jalur migrasi','Movement & migration')}</h2>
-  <p class="map-hint">${tr('Geser peta untuk menjelajahi jalur ke timur →','Swipe to follow the routes east →')}</p>
-  <div class="map-scroll" tabindex="0"><svg viewBox="0 0 930 444" role="img" aria-label="${routes.map(r=>r[2]).join(', ')}">
-  ${routes.map(([color,path])=>`<path stroke="${color}" stroke-width="2.5" fill="none" d="${path}" pathLength="1"/>`).join('')}
-  ${pins.map(([x,y,title,dx,dy])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--gold-2)"/><text x="${x+dx}" y="${y+dy}">${title}</text>`).join('')}</svg></div>
+  <div id="faithJourney"></div>
+  <div class="faith-focus"></div>
   <div class="legend">${routes.map(([color,,name])=>`<span style="--accent:${color}">${name}</span>`).join('')}</div>
-  <small>${tr('Skema lintas abad. Jalur dagang juga membawa gagasan dan teks.','Schematic across centuries. Trade also carried ideas and texts.')} · Natural Earth</small>`;
-function renderLanes(selected) {
-  $('#lanes').innerHTML=filters.map((label,i)=>`<button class="tbtn ${selected===i?'on':''}" aria-pressed="${selected===i}" data-filter="${i}">${label}</button>`).join('');
-  const visible=records.filter(r=>selected===5?r.regional:!selected||r.lane===selected-1);
+  <small>${tr('Jalur skematis ditampilkan bertahap sebagai konteks lintas abad, bukan rute pasti pada tahun pilihan. Ikon menunjukkan tema peristiwa, bukan agama seluruh wilayah.','Schematic routes accumulate across centuries and do not represent exact journeys in the selected year. Icons identify event themes, not the faith of entire regions.')}</small>`;
+let visible=[];
+const player=journey($('#faithJourney'),{regional:true,routes,onSelect:focusRecord,onOpen:i=>openRecord(visible[i])});
+let focusIndex=0;
+function focusRecord(i){
+  focusIndex=i;
+  const r=visible[i];
+  player.show(i);
+  const context=r.key==='id:Prasasti_Hantang'?tr('Konteks Jawa Timur','East Java context'):lanes[r.lane];
+  $('.faith-focus').innerHTML=`<small>${context} · ${evidence[r.type]}</small><p>${r.text}</p>
+    <button class="tbtn">${tr('Artefak & sumber','Artifacts & sources')} ↗</button>`;
+  $('.faith-focus button').onclick=()=>openRecord(r);
+}
+function renderLanes(selected,focus=0) {
+  $('#lanes').innerHTML=filters.map((label,i)=>`<button class="tbtn ${selected===i?'on':''}" aria-pressed="${selected===i}" data-filter="${i}">${i?icon(i===5?'shrine':emblems[i-1]):''}${label}</button>`).join('');
+  visible=records.filter(r=>selected===5?r.regional:!selected||r.lane===selected-1);
+  player.populate(visible.map(r=>{
+    const loc=locations[r.key];
+    return {loc,year:r.year,place:loc[2],date:r.date,title:r.title,color:routes[r.lane][0],
+      symbol:r.key==='id:Prasasti_Hantang'?'shrine':emblems[r.lane]};
+  }));
+  focusRecord(Number.isInteger(focus) && visible[focus]?focus:0);
   const centuries=[...new Set(visible.map(r=>r.century))];
   $('#parallel').innerHTML=centuries.map(c=>{
     const group=visible.filter(r=>r.century===c);
@@ -81,7 +136,7 @@ function renderLanes(selected) {
     return `<div class="band"><h2 class="eyebrow">${year}</h2><div class="columns">${lanes.map((label,i)=>{
       const cards=group.filter(r=>r.lane===i);
       if (!cards.length) return '';
-      return `<div class="lane" style="--accent:${routes[i][0]}"><h3>${label}</h3>${cards.map(r=>`
+      return `<div class="lane" style="--accent:${routes[i][0]}"><h3>${icon(emblems[i])}${label}</h3>${cards.map(r=>`
         <article><small>${r.date} · ${evidence[r.type]}</small>
         <h4>${r.title}</h4><p>${r.text}</p>
         <button data-record="${records.indexOf(r)}">${tr('Artefak & suasana','Artifacts & life')} →</button>
@@ -90,17 +145,21 @@ function renderLanes(selected) {
   }).join('');
 }
 $('#lanes').onclick=e=>{
-  if (!e.target.matches('button')) return;
-  renderLanes(+e.target.dataset.filter);
+  const b=e.target.closest('button');
+  if(!b)return;
+  renderLanes(+b.dataset.filter);
   $('#lanes [aria-pressed=true]').focus({preventScroll:true});
 };
 $('#parallel').onclick=e=>{
-  const r=records[e.target.dataset.record];
+  openRecord(records[e.target.dataset.record]);
+};
+function openRecord(r){
   if (!r) return;
+  player.pause();
   const period= r.century<=-40?'stone':r.century<=-12?'bronze':r.century<=-6?'iron':r.century<=5?'classical':r.century<=15?'medieval':r.century<=18?'early':'modern';
   const [, ,id,en]=periods[period];
   const regionalStory=tr('Di pelabuhan Nusantara, perahu kecil memindahkan muatan ke kapal dagang. Di pedalaman Jawa Timur, sawah dan pasar terhubung oleh jalan dan sungai.','At island ports, small craft ferried cargo to merchant ships. Inland in East Java, roads and rivers linked rice fields to markets.');
   openArchive(r.title,r.date+' · '+evidence[r.type],r.regional?regionalStory:tr(id,en),r.items,r.key,r.text);
 };
-renderLanes(Number.isInteger(resume.filter) && filters[resume.filter] ? resume.filter : 0);
-saveProgress = () => ({filter:+$('#lanes .on').dataset.filter});
+renderLanes(Number.isInteger(resume.filter) && filters[resume.filter] ? resume.filter : 0,resume.faithIndex);
+saveProgress = () => ({filter:+$('#lanes .on').dataset.filter,faithIndex:focusIndex});

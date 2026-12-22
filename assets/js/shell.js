@@ -99,6 +99,78 @@ document.addEventListener('keydown',e=>{
     e.preventDefault(); e.target.click();
   }
 });
+const icons = {
+  menu:'M3 6h18M3 12h18M3 18h18',
+  overview:'M3 5h7v6H3zM14 5h7v14h-7zM3 15h7v4H3z',
+  machine:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+  powers:'M4 22V3q4-2 8 0t8 0v11q-4 2-8 0t-8 0',
+  timeline:'M5 3v18M10 5h11M10 12h7M10 19h11M3 5h4m-4 7h4m-4 7h4',
+  industry:'M3 21V10l6-4v5l6-4v5l3-1V3h3v18zM7 16h1m4 0h1m4 0h1',
+  population:'M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5',
+  figures:'M16 21v-2a6 5 0 0 0-12 0v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q5 3 0 7m1 4q4 1 3 6',
+  quiz:'M8 3h8v6a4 5 0 0 1-8 0zM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v6m-5 1h10',
+  agama:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  stone:'M3 20h18M7 20 8 8H5V4h14v4h-3l1 12M8 8h8M12 12v4',
+  bronze:'M2 20 12 3l10 17zM12 3l2 17M6 13h7m-9 4h10',
+  iron:'M5 19 18 6m-1 0 4-3-1 5-11 9M4 13l7 7m-6-3-3 3 2 2 3-3',
+  classical:'M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  medieval:'M3 21V5h3v3h3V4h6v4h3V5h3v16H3Zm6 0v-5a3 3 0 1 1 6 0v5M12 4V1h4',
+  early:'M2 17h20l-4 4H6zM12 17V2L4 13h8m3-8 5 8h-5',
+  industrial:'M3 16v-5h3V5H4V3h6v2H8v6h5V6h7v10H3Zm6 2a2 2 0 1 1-4 0 2 2 0 1 1 4 0m10 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 9h1',
+  modern:'M12 2v20M2 12h20M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 2q-10 10 0 20 10-10 0-20',
+  digital:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3'
+};
+function icon(key){
+  return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"><path d="${icons[key]}"/></svg>`;
+}
+
+(function navigation(){
+  const menu=$('#menu'), home=!!$('#hero');
+  const panel=document.createElement('dialog');
+  panel.id='sections';
+  panel.setAttribute('aria-label','Menu');
+  panel.innerHTML=`<div class="drawer-body">
+    <div class="menu-top"><b>History</b><button aria-label="${tr('Tutup','Close')}" autofocus>×</button></div>
+    <div class="lang-row"><span>${tr('Bahasa','Language')}</span><div class="languages"></div></div>
+    <div class="navlinks">
+    <a href="/overview/" data-id="Peta historis">Historical map</a>
+    <a href="/machine/" data-id="Mesin Waktu">Time Machine</a>
+    <a href="/powers/" data-id="Kekuatan Dominan">Dominant Powers</a>
+    <a href="/timeline/" data-id="Linimasa">Timeline</a>
+    <a href="/industry/" data-id="Revolusi Industri">Industrial revolutions</a>
+    <a href="/population/" data-id="Populasi Dunia">World population</a>
+    <a href="/figures/" data-id="Tokoh">Figures</a>
+    <a href="/quiz/" data-id="Kuis">Quiz</a>
+    <a class="route" href="/agama/" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
+    </div>
+  </div>`;
+  document.body.append(panel);
+  menu.innerHTML=icon('menu');
+  const links=$$('a',panel);
+  for(const a of links){
+    const id=a.pathname.split("/")[1];
+    const label=ID?a.dataset.id:a.textContent;
+    a.removeAttribute('data-id');
+    a.innerHTML=icon(id||'agama')+'<span>'+label+'</span>';
+    if(!home && id==='agama') a.setAttribute('aria-current','page');
+  }
+  menu.onclick=()=>{
+    if(home){
+      const section=$$('main>section').find(s=>s.getBoundingClientRect().bottom>100 && s.getBoundingClientRect().top<=100);
+      for(const link of links){
+        if(section && link.pathname==='/'+section.id+'/') link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
+      }
+    }
+    menu.setAttribute('aria-expanded','true');
+    panel.showModal();
+    panel.scrollTop=0;
+  };
+  panel.onclick=e=>{
+    if(e.target===panel || e.target.closest('.menu-top button,a')) panel.close();
+  };
+  panel.onclose=()=>menu.setAttribute('aria-expanded','false');
+})();
 $$('[data-id]').forEach(el=>{ if (ID) el.textContent=el.dataset.id; });
 $('.languages').innerHTML=['id','en'].map(code=>`<button lang="${code}" aria-pressed="${code===document.documentElement.lang}">${code.toUpperCase()}</button>`).join(' | ');
 // Transfer current controls once on a language switch in this tab.
@@ -120,11 +192,6 @@ $('.languages').onclick=e=>{
   }
   catch { $('.languages').textContent=tr('Penyimpanan diblokir','Storage blocked'); }
 };
-const menu=$('#menu');
-if(menu) {
-  menu.onclick=()=>menu.setAttribute('aria-expanded',$('.navlinks').classList.toggle('open'));
-  $('.navlinks').onclick=()=>{ menu.setAttribute('aria-expanded','false'); $('.navlinks').classList.remove('open'); };
-}
 const sound=$('#sound');
 let audio;
 sound.title=tr('Audio latar','Ambient audio');

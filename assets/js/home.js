@@ -6,21 +6,6 @@ const waves = [
   ['IV','~2010','Sistem terhubung','Connected systems','Sensor dan AI mendeteksi kerusakan mesin sebelum produksi terhenti.','Sensors and AI flag faults before production stops.']
 ];
 $('#waves').innerHTML=waves.map(([n,date,id,en,a,b])=>`<article><small>${n} · ${date}</small><h3>${tr(id,en)}</h3><p>${tr(a,b)}</p></article>`).join('');
-const series=[...HISTORY.population.filter(([y])=>y>=1800),[2050,9.7e9],[2085,10.3e9],[2100,10.2e9]];
-function chart(){
-  const w=$('#plot').clientWidth, x=y=>30+(y-1800)*(w-54)/300, y=n=>216-18*n/1e9;
-  const line=list=>list.map(([year,n])=>x(year)+','+y(n)).join(' ');
-  $('#plot').innerHTML=`<svg viewBox="0 0 ${w} 255" role="img" aria-label="${series.map(([year,n])=>year+' · '+n/1e9).join(', ')}">
-    ${[0,3,6,9].map(n=>`<text x="3" y="${220-n*18}">${n}</text><path stroke="var(--line)" d="M28 ${216-n*18}H${w}"/>`).join('')}
-    ${[1800,1900,2000,2100].map(year=>`<text text-anchor="middle" x="${x(year)}" y="242">${year}</text>`).join('')}
-    <g fill="none" stroke="var(--gold)" stroke-width="2"><polyline points="${line(series.slice(0,-3))}"/><polyline stroke-dasharray="5 5" points="${line(series.slice(-4))}"/></g>
-    ${series.map(([year,n])=>`<circle fill="var(--gold-2)" cx="${x(year)}" cy="${y(n)}" r="3"><title>${year} · ${n/1e9}</title></circle>`).join('')}
-    ${[series[0],series.at(-4),series.at(-1)].map(([year,n])=>`<text text-anchor="middle" x="${x(year)}" y="${y(n)-12}">${n/1e9}</text>`).join('')}
-  </svg>`;
-}
-chart();
-addEventListener('resize',chart);
-
 if(ID) {
   document.title='History — 12.000 Tahun Sejarah Manusia';
   $('#certName').placeholder='Ketik nama di sini';

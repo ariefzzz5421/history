@@ -24,6 +24,14 @@ No build step, no dependencies, no framework. Serve the repository root to use b
 - Audio uses Web Audio oscillators after a click. No audio asset or autoplay.
 - The 82 figures belong to eight eras (6 + 5 + 18 + 18 + 14 + 10 + 10 + 1). Tim Berners-Lee is the Digital Age entry.
 
+## Interactive maps
+
+Open the top-right menu for language selection and navigation. Play, scrub, zoom or reset the map on either route. The slider advances one milestone per step. Markers are reference locations and include past stops. Nearby sites share a marker at overview scale. The regional route lines are schematic and accumulate with the narrative. They do not establish contemporary travel or religious affiliation.
+
+The separate SVG overlays in [assets/maps](assets/maps) adapt André Ourednik and contributors’ [Historical Basemaps](https://github.com/aourednik/historical-basemaps/tree/2bc211ee968eef5706857a171e68c199ae47c80f) under [GPL-3.0](assets/maps/LICENSE). The map caption identifies the latest available snapshot at or before the selected event. The series ends in 2012. Political and cultural regions are approximate, particularly in prehistory. Colours distinguish shapes, not religions. Both views use Natural Earth land outlines as a fallback.
+
+To reproduce the overlays, run `python assets/maps/generate.py` with Python 3, requests and Shapely 2. The script specifies the upstream revision, filenames, projection, simplification and colours. This optional data preparation is independent of the static site.
+
 ## Portraits
 
 Each card draws its own portrait as inline SVG — an era-tinted gradient, concentric
@@ -89,15 +97,10 @@ them off as real vexillology.
 ## Running it
 
 ```bash
-# any static server works
-npx http-server -p 8080
-# or
-python3 -m http.server 8080
+python serve.py 8183
 ```
 
-Then open <http://localhost:8080>.
-
-Test both / and /agama on the local server. Vercel can serve this directory as a static site without a build command.
+Open <http://127.0.0.1:8183/> or go directly to [the historical map](http://127.0.0.1:8183/overview/). The local server reads the section paths from `vercel.json`. Vercel serves the same routes without a build step. The separate /agama/ page uses its own index file.
 
 ## Structure
 
@@ -106,7 +109,12 @@ index.html              home
 agama/index.html        comparative history
 assets/
   css/style.css         shared tokens, layout, animation and reduced motion
-  land.svg              Natural Earth coastline crop
+  land.svg, world.svg   Natural Earth coastline crops
+  maps/                 dated overlays, data license and generator
+  css/journey.css       right drawer and map controls
+  css/explore.css       overview and population graphic
+  js/journey.js         shared map player and historic layers
+  js/explore.js         overview, events and interactive population chart
   js/archive.js         language preference, API queue, credits and dialog
   js/collection.js      exact article titles, object dates and era context
   js/shell.js           shared stars, navigation, audio and language switch

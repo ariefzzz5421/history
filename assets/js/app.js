@@ -96,6 +96,11 @@ function flagSVG(spec, w = 300, h = 200) {
       <path d="M${w / 2 - h * .16},${h * .60} H${w / 2 + h * .16}"/>
       <path d="M${w / 2 - h * .11},${h * .72} H${w / 2 + h * .11}"/>
       <path d="M${w / 2},${h * .49} V${h * .60}"/></g>`);
+  } else if (spec.emblem) {
+    parts.push(`<g transform="translate(${w/2} ${h/2})">
+      <circle r="22" fill="#101012" stroke="#e6b450"/>
+      <path transform="translate(-12 -12)" d="${spec.emblem}" fill="none" stroke="#f5d78e" stroke-width="1.6" stroke-linejoin="round"/>
+    </g>`);
   } else if (spec.glyph) {
     parts.push(`<text x="${w / 2}" y="${h * .5}" font-size="${h * .40}" text-anchor="middle"
        dominant-baseline="central" fill="${spec.ink || '#fff'}" opacity=".95">${spec.glyph}</text>`);
@@ -259,7 +264,7 @@ const TM = (function timeMachine() {
     goto(year) {
       slider.value = Math.round(yearToT(year) * 1000);
       render(year);
-      $('#machine').scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+      goToSection('machine');
     },
     powerAt
   };
