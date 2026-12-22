@@ -3,10 +3,6 @@
    ============================================================ */
 'use strict';
 
-const $  = (s, r = document) => r.querySelector(s);
-const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
 /* ------------------------------------------------------------------
    Year formatting
    ------------------------------------------------------------------ */
@@ -19,94 +15,17 @@ function fmtYear(y) {
   if (y === 0) return '1 BC';
   return n + (y < 1000 ? ' AD' : '');
 }
-function fmtSpan(a, b) { return fmtYear(a) + ' – ' + (b >= 2026 ? 'today' : fmtYear(b)); }
+function fmtSpan(a, b) { return fmtYear(a) + ' – ' + (b >= 2026 ? tr('kini','today') : fmtYear(b)); }
 function fmtPop(n) {
-  if (n >= 1e9) return (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + ' bn';
-  if (n >= 1e6) return (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + ' m';
-  return Math.round(n / 1e3) + ' k';
+  if (n >= 1e9) return (n / 1e9).toFixed(n < 1e10 ? 1 : 0) + tr(' miliar',' bn');
+  if (n >= 1e6) return (n / 1e6).toFixed(n < 1e7 ? 1 : 0) + tr(' juta',' m');
+  return Math.round(n / 1e3) + tr(' ribu',' k');
 }
 
 /* ------------------------------------------------------------------
    LOGO — an hourglass inside a dashed timeline ring, with a "now" dot.
    Time running, history circling, and the present marked on the rim.
    ------------------------------------------------------------------ */
-const LOGO_SVG = `
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="History">
-  <defs>
-    <linearGradient id="lgGold" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f5d78e"/><stop offset="1" stop-color="#c9992e"/>
-    </linearGradient>
-  </defs>
-  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#lgGold)" stroke-width="2.4"
-          stroke-dasharray="3 7" stroke-linecap="round" opacity=".6"/>
-  <circle cx="32" cy="32" r="21" fill="none" stroke="url(#lgGold)" stroke-width="2.4"/>
-  <g class="lg-sand">
-    <path d="M23 19h18l-9 13z" fill="url(#lgGold)"/>
-    <path d="M23 45h18l-9-13z" fill="url(#lgGold)" opacity=".5"/>
-    <path d="M22 19h20M22 45h20" stroke="url(#lgGold)" stroke-width="3.4" stroke-linecap="round"/>
-  </g>
-  <circle class="lg-now" cx="60" cy="32" r="3.6" fill="#4cc9f0"/>
-</svg>`;
-
-const logoMount = $('#logoMount');
-if (logoMount) logoMount.innerHTML = LOGO_SVG;
-
-/* ------------------------------------------------------------------
-   Starfield — slow drifting particles behind everything
-   ------------------------------------------------------------------ */
-(function starfield() {
-  const cv = $('#stars');
-  if (!cv) return;
-  const ctx = cv.getContext('2d');
-  let w, h, stars = [];
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function size() {
-    w = cv.width = innerWidth * devicePixelRatio;
-    h = cv.height = innerHeight * devicePixelRatio;
-    cv.style.width = innerWidth + 'px';
-    cv.style.height = innerHeight + 'px';
-    const n = Math.round((innerWidth * innerHeight) / 9000);
-    stars = Array.from({ length: n }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: (Math.random() * 1.3 + .2) * devicePixelRatio,
-      a: Math.random() * .6 + .15,
-      s: (Math.random() * .16 + .02) * devicePixelRatio,
-      tw: Math.random() * Math.PI * 2
-    }));
-  }
-  size();
-  addEventListener('resize', size);
-
-  function draw() {
-    ctx.clearRect(0, 0, w, h);
-    for (const st of stars) {
-      st.tw += .014;
-      const alpha = st.a * (.55 + .45 * Math.sin(st.tw));
-      ctx.beginPath();
-      ctx.arc(st.x, st.y, st.r, 0, 6.284);
-      ctx.fillStyle = `rgba(220,232,255,${alpha})`;
-      ctx.fill();
-      st.y -= st.s;
-      if (st.y < -4) { st.y = h + 4; st.x = Math.random() * w; }
-    }
-    requestAnimationFrame(draw);
-  }
-  if (reduce) {
-    for (const st of stars) { ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.284); ctx.fillStyle = `rgba(220,232,255,${st.a})`; ctx.fill(); }
-  } else draw();
-})();
-
-/* ------------------------------------------------------------------
-   Scroll progress + nav
-   ------------------------------------------------------------------ */
-addEventListener('scroll', () => {
-  const max = document.body.scrollHeight - innerHeight;
-  $('#progress').style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
-  $('#nav').classList.toggle('scrolled', scrollY > 30);
-}, { passive: true });
-
 /* ------------------------------------------------------------------
    Reveal-on-scroll
    ------------------------------------------------------------------ */
@@ -194,7 +113,7 @@ function flagSVG(spec, w = 300, h = 200) {
 (function hero() {
   const yEl = $('#heroYear'), lEl = $('#heroLabel');
   const stops = [-10000, -3300, -1200, -550, 117, 800, 1206, 1492, 1789, 1945, 2026];
-  const labels = ['first farmers', 'writing invented', 'iron & collapse', 'Persia rises',
+  const labels = ID ? ['petani awal','lahirnya tulisan','besi dan keruntuhan','kebangkitan Persia','puncak Roma','Baghdad dan Charlemagne','ekspansi Mongol','dua dunia bertemu','revolusi','era atom','kamu di sini'] : ['first farmers', 'writing invented', 'iron & collapse', 'Persia rises',
     'Rome at its peak', 'Baghdad & Charlemagne', 'the Mongols ride', 'two worlds meet',
     'revolutions', 'the atomic age', 'you are here'];
   let i = 0;
@@ -204,7 +123,7 @@ function flagSVG(spec, w = 300, h = 200) {
     i = (i + 1) % stops.length;
   };
   tick();
-  setInterval(tick, 1800);
+  if (!reduced) setInterval(tick, 1800);
 
   const nums = [
     ['#s1', 12026, v => v.toLocaleString('en-US')],
@@ -215,7 +134,7 @@ function flagSVG(spec, w = 300, h = 200) {
   nums.forEach(([sel, target, fm]) => {
     const el = $(sel); const t0 = performance.now(); const dur = 1800;
     const step = (t) => {
-      const p = clamp((t - t0) / dur, 0, 1);
+      const p = reduced ? 1 : clamp((t - t0) / dur, 0, 1);
       const e = 1 - Math.pow(1 - p, 3);
       el.textContent = fm(Math.round(target * e));
       if (p < 1) requestAnimationFrame(step);
@@ -285,7 +204,13 @@ const TM = (function timeMachine() {
   let lastPowerId = null;
 
   function render(year) {
+    year = Math.round(year);
     const era = eraAt(year);
+    slider.setAttribute('aria-valuetext',fmtYear(year));
+    els.chip.onclick = $('#tmArchive').onclick = () => {
+      const [items,key,id,en]=periods[era.id];
+      openArchive(era.name,fmtYear(year),tr(id,en),items.split(' '),key,pw.name+' · '+pw.fact);
+    };
     const pw = powerAt(year);
 
     els.year.textContent = fmtYear(year);
@@ -305,7 +230,7 @@ const TM = (function timeMachine() {
       els.fact.textContent = pw.fact;
       els.area.textContent = pw.area ? pw.area.toFixed(1) + 'M km²' : '—';
       els.share.textContent = pw.popShare ? pw.popShare + '%' : '—';
-      els.span.textContent = (pw.end - pw.start) + ' yrs';
+      els.span.textContent = (pw.end - pw.start) + tr(' tahun',' yrs');
     }
 
     els.pop.textContent = fmtPop(popAt(year));
@@ -315,12 +240,15 @@ const TM = (function timeMachine() {
       .slice(0, 9);
     els.alive.innerHTML = alive.length
       ? alive.map((f, i) => `<button class="pill" data-fig="${f.wiki}" style="animation-delay:${i * 45}ms">${f.n}</button>`).join('')
-      : `<span class="pill none">No one in our list was alive — writing hadn’t been invented yet</span>`;
+      : `<span class="pill none">${tr(`Tidak ada tokoh dalam daftar yang hidup pada tahun ini.`,`No one in our list was alive — writing hadn’t been invented yet`)}</span>`;
   }
 
   slider.addEventListener('input', () => render(tToYear(slider.value / 1000)));
   slider.value = Math.round(yearToT(1206) * 1000);
-  render(1206);
+  if (Number.isFinite(resume.year)) {
+    slider.value=resume.year;
+    render(tToYear(slider.value/1000));
+  } else render(1206);
 
   els.alive.addEventListener('click', e => {
     const b = e.target.closest('[data-fig]');
@@ -331,7 +259,7 @@ const TM = (function timeMachine() {
     goto(year) {
       slider.value = Math.round(yearToT(year) * 1000);
       render(year);
-      $('#machine').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      $('#machine').scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
     },
     powerAt
   };
@@ -350,10 +278,10 @@ const TM = (function timeMachine() {
       .sort((a, b) => b[metric] - a[metric])
       .slice(0, 12);
     const max = list[0][metric];
-    const unit = metric === 'area' ? 'M km²' : '% of humanity';
+    const unit = metric === 'area' ? 'M km²' : tr('% populasi','% of humanity');
 
     box.innerHTML = list.map(p => `
-      <div class="bar-row" data-p="${p.id}">
+      <div class="bar-row" role="button" tabindex="0" data-p="${p.id}">
         <div class="bar-flag">${flagSVG(p.flag, 120, 80)}</div>
         <div class="bar-body">
           <div class="bar-label">
@@ -396,11 +324,11 @@ const TM = (function timeMachine() {
    ------------------------------------------------------------------ */
 (function strip() {
   $('#strip').innerHTML = HISTORY.powers.map(p => `
-    <div class="reign" data-p="${p.id}">
+    <div class="reign" role="button" tabindex="0" data-p="${p.id}">
       ${flagSVG(p.flag, 210, 140)}
       <h5>${p.short}</h5>
       <p>${fmtSpan(p.start, p.end)}</p>
-      <div class="bignum">${p.area ? p.area.toFixed(1) + 'M km²' : 'pre-state'}</div>
+      <div class="bignum">${p.area ? p.area.toFixed(1) + 'M km²' : tr('pra-negara','pre-state')}</div>
     </div>`).join('');
 
   $('#strip').addEventListener('click', e => {
@@ -418,7 +346,7 @@ const TM = (function timeMachine() {
   const root = $('#tl');
   let html = '', lastEra = null;
 
-  HISTORY.events.forEach(ev => {
+  HISTORY.events.forEach((ev,index) => {
     if (ev.tag !== lastEra) {
       lastEra = ev.tag;
       const era = HISTORY.eras.find(e => e.id === ev.tag);
@@ -426,15 +354,25 @@ const TM = (function timeMachine() {
           <b style="color:${era.color}">${era.name}</b>
           <i>${fmtSpan(era.start, era.end)}</i>
           <small>${era.blurb}</small>
-        </div>`;
+        </div>${gallery(periods[ev.tag][0].split(' '),true)}`;
     }
-    html += `<article class="ev reveal">
+    html += `<article class="ev reveal" data-event="${index}" role="button" tabindex="0" aria-haspopup="dialog">
         <div class="ev-year">${fmtYear(ev.y)}</div>
-        <h3><span class="ic">${ev.icon}</span>${ev.t}</h3>
+        <h3><span class="ic">${eventIcon(ev)}</span>${ev.t}</h3>
         <p>${ev.d}</p>
       </article>`;
   });
   root.insertAdjacentHTML('beforeend', html);
+
+  observeGallery(root);
+  root.addEventListener('click',e=>{
+    const card=e.target.closest('[data-event]');
+    if (!card) return;
+    const ev=HISTORY.events[card.dataset.event];
+    const [items,,id,en]=periods[ev.tag];
+    const keys=[...new Set([...(ev.items || []),...items.split(' ')])].slice(0,3);
+    openArchive(ev.t,fmtYear(ev.y),tr(id,en),keys,ev.source,ev.d);
+  });
 
   /* dot activation + the glowing progress line */
   const evs = $$('.ev', root);
@@ -453,39 +391,6 @@ const TM = (function timeMachine() {
 
 /* ------------------------------------------------------------------
    WIKIPEDIA — live data fetch (real encyclopedia content)
-   ------------------------------------------------------------------ */
-const wikiCache = new Map();
-function wikiSummary(title) {
-  if (wikiCache.has(title)) return wikiCache.get(title);
-
-  try {
-    const hit = sessionStorage.getItem('wk:' + title);
-    if (hit) { const p = Promise.resolve(JSON.parse(hit)); wikiCache.set(title, p); return p; }
-  } catch (_) { /* private mode */ }
-
-  const p = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}?redirect=true`,
-    { headers: { Accept: 'application/json' } })
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(j => {
-      const data = {
-        title: j.title,
-        extract: j.extract || '',
-        thumb: j.thumbnail ? j.thumbnail.source : null,
-        img: j.originalimage ? j.originalimage.source : (j.thumbnail ? j.thumbnail.source : null),
-        url: j.content_urls ? j.content_urls.desktop.page : `https://en.wikipedia.org/wiki/${title}`,
-        desc: j.description || ''
-      };
-      try { sessionStorage.setItem('wk:' + title, JSON.stringify(data)); } catch (_) {}
-      return data;
-    })
-    .catch(() => null);   // offline / blocked → cards fall back to local copy
-
-  wikiCache.set(title, p);
-  return p;
-}
-
-/* ------------------------------------------------------------------
-   FIGURES GRID
    ------------------------------------------------------------------ */
 const PAGE = 24;
 let figFilter = 'all', figShown = PAGE;
@@ -538,33 +443,26 @@ const imgIO = new IntersectionObserver((entries) => {
     if (!e.isIntersecting) return;
     imgIO.unobserve(e.target);
     const holder = e.target;
-    wikiSummary(holder.dataset.wiki).then(d => {
-      holder.classList.remove('loading');
-      if (!d || !d.thumb) return;            // keep the drawn portrait
-      const img = new Image();
-      img.alt = holder.dataset.name;
-      img.decoding = 'async';
-      img.referrerPolicy = 'no-referrer';
-      img.src = d.thumb;
-      img.onload = () => { holder.appendChild(img); requestAnimationFrame(() => img.classList.add('loaded')); };
-    });
+    loadPicture(holder,holder.dataset.wiki,holder.dataset.name);
   });
 }, { rootMargin: '500px' });
 
 function renderFigures() {
   const list = figuresFiltered().slice(0, figShown);
   const grid = $('#figGrid');
+  $$('.reveal',grid).forEach(card=>revealIO.unobserve(card));
 
+  imgIO.disconnect();
   grid.innerHTML = list.map(f => {
     const era = HISTORY.eras.find(e => e.id === f.era);
-    return `<article class="fig reveal" data-wiki="${f.wiki}">
+    return `<article class="fig reveal" role="button" tabindex="0" data-wiki="${f.wiki}">
       <div class="fig-img loading" data-wiki="${f.wiki}" data-name="${f.n}">
         <div class="fig-fallback">${portraitSVG(f, era)}</div>
         <span class="fig-era" style="color:${era.color}">${era.name}</span>
       </div>
       <div class="fig-meta">
         <h4>${f.n}</h4>
-        <div class="dates">${fmtYear(f.b)} – ${f.d === null ? 'present' : fmtYear(f.d)}</div>
+        <div class="dates">${fmtYear(f.b)} – ${f.d === null ? tr('kini','present') : fmtYear(f.d)}</div>
         <div class="role">${f.role} · ${f.pl}</div>
       </div>
     </article>`;
@@ -578,7 +476,7 @@ function renderFigures() {
 (function figuresInit() {
   const eras = [...new Set(HISTORY.figures.map(f => f.era))];
   $('#figFilters').innerHTML =
-    `<button class="tbtn on" data-f="all">Everyone (${HISTORY.figures.length})</button>` +
+    `<button class="tbtn on" data-f="all">${tr(`Semua (`,`Everyone (`)}${HISTORY.figures.length})</button>` +
     eras.map(id => {
       const e = HISTORY.eras.find(x => x.id === id);
       const n = HISTORY.figures.filter(f => f.era === id).length;
@@ -623,9 +521,9 @@ function openFigure(f) {
   $('#modalHead').innerHTML = `
     <div id="mImg" style="width:118px;height:142px;border-radius:12px;overflow:hidden;
          border:1px solid var(--line);line-height:0">${portraitSVG(f, era)}</div>
-    <div style="flex:1;min-width:230px">
+    <div style="flex:1;min-width:min(230px,100%)">
       <h3>${f.n}</h3>
-      <div class="dates">${fmtYear(f.b)} – ${f.d === null ? 'present' : fmtYear(f.d)}</div>
+      <div class="dates">${fmtYear(f.b)} – ${f.d === null ? tr('kini','present') : fmtYear(f.d)}</div>
       <div class="role">${f.role} · ${f.pl} · <span style="color:${era.color}">${era.name}</span></div>
     </div>`;
 
@@ -638,32 +536,24 @@ function openFigure(f) {
       <div class="skeleton" style="width:62%"></div>
     </div>
     <div class="context-line">
-      Dominant power during their lifetime: <b style="color:var(--gold-2)">${pw.name}</b>
-      &nbsp;·&nbsp; roughly ${fmtPop(interpPop(mid))} people alive on Earth.
+      ${tr(`Kekuatan dominan semasa hidupnya:`,`Dominant power during their lifetime:`)} <b style="color:var(--gold-2)">${pw.name}</b>
+      ${tr(`&nbsp;·&nbsp; sekitar `,`&nbsp;·&nbsp; roughly `)}${fmtPop(interpPop(mid))}${tr(` penduduk dunia.`,` people alive on Earth.`)}
     </div>`;
 
   modal.classList.add('open');
   document.body.style.overflow = 'hidden';
 
+  const t = $('#mText');
+  const credits = document.createElement('small');
+  credits.className = 'credit';
+  t.after(credits);
+  loadPicture($('#mImg'), f.wiki, f.n, credits);
   wikiSummary(f.wiki).then(d => {
-    const t = $('#mText');
-    if (!t) return;
-    if (!d) {
-      t.innerHTML = `<p>${f.why}</p><p style="color:var(--ink-3);font-size:.85rem;margin-top:12px">
-        (Live biography could not be loaded — you may be offline.)</p>`;
-      return;
-    }
-    t.innerHTML = `<p>${d.extract}</p>
-      <a class="src" href="${d.url}" target="_blank" rel="noopener">Read the full article on Wikipedia ↗</a>`;
-    if (d.img) {
-      const holder = $('#mImg');
-      const im = new Image();
-      im.src = d.img;
-      im.alt = f.n;
-      im.style.cssText = 'width:118px;height:142px;object-fit:cover;border-radius:12px;border:1px solid var(--line)';
-      im.onload = () => holder.replaceWith(im);
-    }
+    if (!t.isConnected) return;
+    t.innerHTML = '<p lang="en"></p>' + external(article(f.wiki).url,tr('Biografi Wikipedia (EN)','Read on Wikipedia'));
+    t.firstChild.textContent = d?.extract || tr('Biografi tidak tersedia.','Biography unavailable.');
   });
+
 }
 
 function interpPop(y) {
@@ -683,7 +573,7 @@ function interpPop(y) {
    CERTIFICATE — drawn on a canvas so it downloads as a real image
    ------------------------------------------------------------------ */
 const CERT_PASS = 7;
-const gradeFor = (s, t) => (s === t ? 'Perfect score' : s >= 9 ? 'Distinction' : 'Pass');
+const gradeFor = (s, t) => (s === t ? tr('Sempurna','Perfect score') : s >= 9 ? tr('Istimewa','Distinction') : tr('Lulus','Pass'));
 
 const certModal = $('#certModal');
 const certCanvas = $('#certCanvas');
@@ -752,7 +642,7 @@ function drawCertificate() {
   const ctx = certCanvas.getContext('2d');
   const W = certCanvas.width, H = certCanvas.height;
   const typed = (certNameInput.value || '').trim();
-  const name = typed || 'Your name here';   /* shown greyed until they type */
+  const name = typed || tr('Nama kamu','Your name here');   /* shown greyed until they type */
   const { score, total, id } = certState;
   const SERIF = '"Playfair Display", Georgia, serif';
   const SANS = '"Inter", system-ui, sans-serif';
@@ -783,13 +673,13 @@ function drawCertificate() {
   ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#e6b450';
   ctx.font = `500 25px ${SANS}`;
-  drawTracked(ctx, 'CERTIFICATE OF COMPLETION', W / 2, 344, 7);
+  drawTracked(ctx, tr('SERTIFIKAT KELULUSAN','CERTIFICATE OF COMPLETION'), W / 2, 344, 7);
 
   ctx.strokeStyle = 'rgba(230,180,80,.5)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(W / 2 - 110, 372); ctx.lineTo(W / 2 + 110, 372); ctx.stroke();
 
   ctx.fillStyle = '#8b97a8'; ctx.font = `400 25px ${SANS}`; ctx.textAlign = 'center';
-  ctx.fillText('This certifies that', W / 2, 442);
+  ctx.fillText(tr('Dengan ini dinyatakan bahwa','This certifies that'), W / 2, 442);
 
   ctx.fillStyle = typed ? '#ffffff' : 'rgba(230,180,80,.30)';
   ctx.font = fitFont(ctx, name, W - 420, 86, SERIF, 700);
@@ -799,8 +689,8 @@ function drawCertificate() {
   ctx.beginPath(); ctx.moveTo(W / 2 - 320, 578); ctx.lineTo(W / 2 + 320, 578); ctx.stroke();
 
   ctx.fillStyle = '#a5b0c2'; ctx.font = `400 26px ${SANS}`;
-  ctx.fillText('has journeyed through twelve thousand years of human history', W / 2, 646);
-  ctx.fillText(`and answered ${score} of ${total} questions correctly.`, W / 2, 690);
+  ctx.fillText(tr('telah menjelajahi dua belas ribu tahun sejarah manusia','has journeyed through twelve thousand years of human history'), W / 2, 646);
+  ctx.fillText(`${tr(`dan menjawab ${score} dari ${total} pertanyaan dengan benar.`,`and answered ${score} of ${total} questions correctly.`)}`, W / 2, 690);
 
   const grade = gradeFor(score, total);
   ctx.font = `600 26px ${SANS}`;
@@ -821,12 +711,12 @@ function drawCertificate() {
   }
   ctx.fillStyle = '#6b7789'; ctx.font = `400 18px ${SANS}`;
   ctx.textAlign = 'left'; ctx.fillText('10,000 BC', 288, 934);
-  ctx.textAlign = 'right'; ctx.fillText('TODAY', W - 288, 934);
+  ctx.textAlign = 'right'; ctx.fillText(tr('KINI','TODAY'), W - 288, 934);
 
-  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date().toLocaleDateString(tr('id-ID','en-GB'), { day: 'numeric', month: 'long', year: 'numeric' });
   ctx.fillStyle = '#6b7789'; ctx.font = `400 20px ${SANS}`;
   /* keep clear of the corner ornaments, which occupy y 980–1020 */
-  ctx.textAlign = 'left'; ctx.fillText(`Issued ${date}`, 152, 994);
+  ctx.textAlign = 'left'; ctx.fillText(`${tr(`Terbit ${date}`,`Issued ${date}`)}`, 152, 994);
   ctx.textAlign = 'right'; ctx.fillText(id, W - 152, 994);
   ctx.textAlign = 'center'; ctx.fillStyle = '#e6b450'; ctx.font = `600 20px ${SANS}`;
   drawTracked(ctx, 'HISTORY', W / 2, 994, 6);
@@ -860,10 +750,10 @@ function syncCertUI() {
   const typed = certNameInput.value.trim();
   const btn = $('#certDownload'), hint = $('#certHint');
   btn.disabled = !typed;
-  btn.textContent = typed ? 'Download certificate (PNG)' : 'Enter your name to download';
+  btn.textContent = typed ? tr('Unduh sertifikat (PNG)','Download certificate (PNG)') : tr('Isi nama untuk mengunduh','Enter your name to download');
   hint.textContent = typed
-    ? 'The certificate updates as you type.'
-    : 'Type your name above — it will appear on the certificate.';
+    ? tr('Sertifikat diperbarui saat kamu mengetik.','The certificate updates as you type.')
+    : tr('Ketik nama untuk ditampilkan pada sertifikat.','Type your name above — it will appear on the certificate.');
   hint.classList.toggle('warn', !typed);
 }
 
@@ -946,44 +836,52 @@ $('#certDownload').addEventListener('click', () => {
       e: 'The Soviet Union dissolved and Tim Berners-Lee released the World Wide Web to the public — same year.' }
   ];
 
-  const shuffled = [...POOL].sort(() => Math.random() - .5).slice(0, 10);
-  let idx = 0, score = 0, answered = false;
+  if (ID) localQuiz(POOL);
+  const valid = Array.isArray(resume.order) && resume.order.length===10 &&
+    resume.order.every(i=>Number.isInteger(i) && POOL[i]) && Number.isInteger(resume.idx) &&
+    resume.idx>=0 && resume.idx<=10 && Array.isArray(resume.picks);
+  const shuffled = valid ? resume.order.map(i=>POOL[i]) : [...POOL].sort(() => Math.random() - .5).slice(0, 10);
+  let idx = valid ? resume.idx : 0, answered = false;
+  const picks=valid ? resume.picks : [];
+  let score=shuffled.slice(0,idx).filter((q,i)=>q.a===picks[i]).length;
+  saveProgress=()=>({order:shuffled.map(q=>POOL.indexOf(q)),idx,picks,year:+$('#tmSlider').value,
+    figFilter,figShown,share:!!$('[data-metric=popShare].on')});
 
   const qT = $('#qText'), qO = $('#qOpts'), qE = $('#qExpl'), qS = $('#qScore'), qN = $('#qNext');
 
   function reset() {
-    idx = 0; score = 0;
+    idx = 0; score = 0; picks.length=0;
     shuffled.sort(() => Math.random() - .5);
     $$('.cert-unlock, .cert-locked').forEach(n => n.remove());
-    qN.textContent = 'Next question →';
+    qN.textContent = tr('Pertanyaan berikutnya →','Next question →');
     show();
   }
 
   function show() {
     if (idx >= shuffled.length) {
       const total = shuffled.length;
-      const verdict = score >= 9 ? 'Historian.' : score >= 7 ? 'Seriously well read.'
-        : score >= 5 ? 'Solid.' : 'Plenty left to discover — scroll back up.';
-      qT.innerHTML = `You scored <span style="color:var(--gold)">${score} / ${total}</span>. ${verdict}`;
+      const verdict = score >= 9 ? tr('Sejarawan.','Historian.') : score >= 7 ? tr('Wawasanmu luas.','Seriously well read.')
+        : score >= 5 ? tr('Bagus.','Solid.') : tr('Masih banyak yang bisa dijelajahi.','Plenty left to discover — scroll back up.');
+      qT.innerHTML = `${tr(`Skormu `,`You scored `)}<span style="color:var(--gold)">${score} / ${total}</span>. ${verdict}`;
       qO.innerHTML = ''; qE.classList.remove('show');
-      qS.textContent = 'Finished';
-      qN.textContent = 'Play again ↻';
+      qS.textContent = tr('Selesai','Finished');
+      qN.textContent = tr('Main lagi ↻','Play again ↻');
 
       $$('.cert-unlock, .cert-locked').forEach(n => n.remove());
       const card = $('.quiz-card');
       if (score >= CERT_PASS) {
         const panel = document.createElement('div');
         panel.className = 'cert-unlock';
-        panel.innerHTML = `<h4>🏆 Certificate unlocked — ${gradeFor(score, total)}</h4>
-          <p>You passed with ${score} out of ${total}. Put your name on it and keep it.</p>
-          <button class="tbtn on" id="certOpen">Get your certificate →</button>`;
+        panel.innerHTML = `<h4>${tr(`Sertifikat terbuka`,`🏆 Certificate unlocked`)} — ${gradeFor(score, total)}</h4>
+          <p>${tr(`Kamu lulus dengan skor ${score} dari ${total}. Tuliskan namamu pada sertifikat.`,`You passed with ${score} out of ${total}. Put your name on it and keep it.`)}</p>
+          <button class="tbtn on" id="certOpen">${tr(`Ambil sertifikat →`,`Get your certificate →`)}</button>`;
         card.appendChild(panel);
         $('#certOpen').onclick = () => openCertificate(score, total);
       } else {
         const p = document.createElement('p');
         p.className = 'cert-locked';
-        p.innerHTML = `You need <b style="color:var(--gold)">${CERT_PASS} of ${total}</b>
-          to earn a certificate — ${CERT_PASS - score} more. Have another go.`;
+        p.innerHTML = `${tr(`Kamu perlu `,`You need `)}<b style="color:var(--gold)">${tr(`${CERT_PASS} dari ${total}`,`${CERT_PASS} of ${total}`)}</b>
+          ${tr(`untuk mendapat sertifikat. Kurang ${CERT_PASS - score} lagi. Coba lagi.`,`to earn a certificate — ${CERT_PASS - score} more. Have another go.`)}`;
         card.appendChild(p);
       }
       return;
@@ -993,7 +891,7 @@ $('#certDownload').addEventListener('click', () => {
     qT.textContent = q.q;
     qE.classList.remove('show');
     qO.innerHTML = q.o.map((o, i) => `<button class="q-opt" data-i="${i}">${o}</button>`).join('');
-    qS.textContent = `Question ${idx + 1} / ${shuffled.length} · Score ${score}`;
+    qS.textContent = `${tr(`Pertanyaan `,`Question `)}${idx + 1} / ${shuffled.length} ${tr(`· Skor`,`· Score`)} ${score}`;
   }
 
   qO.addEventListener('click', e => {
@@ -1006,10 +904,11 @@ $('#certDownload').addEventListener('click', () => {
       if (i === q.a) el.classList.add('right');
       else if (i === pick) el.classList.add('wrong');
     });
+    picks[idx]=pick;
     if (pick === q.a) score++;
     qE.textContent = q.e;
     qE.classList.add('show');
-    qS.textContent = `Question ${idx + 1} / ${shuffled.length} · Score ${score}`;
+    qS.textContent = `${tr(`Pertanyaan `,`Question `)}${idx + 1} / ${shuffled.length} ${tr(`· Skor`,`· Score`)} ${score}`;
   });
 
   qN.addEventListener('click', () => {
@@ -1017,6 +916,12 @@ $('#certDownload').addEventListener('click', () => {
     else { idx++; show(); }
   });
   show();
+  if (idx<10 && Number.isInteger(picks[idx])) qO.children[picks[idx]]?.click();
+  if (resume.share) $('[data-metric=popShare]').click();
+  if (resume.figFilter) {
+    $$('[data-f]').find(b=>b.dataset.f===resume.figFilter)?.click();
+    if (resume.figShown>PAGE) {figShown=Math.min(resume.figShown,HISTORY.figures.length);renderFigures();}
+  }
 })();
 
 /* ------------------------------------------------------------------ */

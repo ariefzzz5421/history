@@ -1,10 +1,10 @@
 # History
 
-An animated single-page site covering **10,000 BC → today**: the powers that dominated
+A bilingual static site covering **10,000 BC → today**: the powers that dominated
 the world in each era, the banners they flew, the turning points, and the people who
 bent the story.
 
-No build step, no dependencies, no framework. Open `index.html` and it runs.
+No build step, no dependencies, no framework. Serve the repository root to use both routes. Indonesian is the default. The ID / EN control shares a preference across routes.
 
 ## What's in it
 
@@ -15,6 +15,14 @@ No build step, no dependencies, no framework. Open `index.html` and it runs.
 | **Timeline** | 64 turning points grouped into 9 eras, with a scroll-driven glowing spine and reveal-on-scroll entries. |
 | **Figures** | 82 people from Imhotep to Tim Berners-Lee, filterable by era. Every card carries a generated portrait immediately; the real Wikipedia photograph fades in on top once it loads. |
 | **Quiz** | 10 questions drawn at random from a pool, with explanations. Score 7+ and you unlock a downloadable certificate. |
+
+## Archive and comparative history
+
+- `/` also includes the four industrial revolutions and a population chart. The historical series ends in 2026. The dashed segment uses rounded [UN 2024 projections](https://www.un.org/en/node/219445), including an approximate peak in the mid-2080s.
+- Click the active era or any of the 64 events to open an archive sheet. Objects provide context and may predate or postdate the event. Check each caption and source. Some entries include primary documents in translation.
+- `/agama` compares 42 milestones by century, with four historical lanes and a regional filter. Tradition dates are not claims of archaeological confirmation. Kadiri appears as regional context. The schematic routes use [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines.
+- Audio uses Web Audio oscillators after a click. No audio asset or autoplay.
+- The 82 figures belong to eight eras (6 + 5 + 18 + 18 + 14 + 10 + 10 + 1). Tim Berners-Lee is the Digital Age entry.
 
 ## Portraits
 
@@ -54,10 +62,7 @@ Portraits and biographies are not copied into this repo. Each card and modal cal
 https://en.wikipedia.org/api/rest_v1/page/summary/<title>
 ```
 
-Results are cached in-memory and in `sessionStorage`, requests are lazy (fired by an
-`IntersectionObserver` with a 260px margin), and if the network is unavailable the cards
-fall back to the local one-line summary instead of breaking. Wikipedia text is CC BY-SA
-and remains the property of its contributors.
+The shared resolver limits metadata work to four concurrent requests. It falls back to MediaWiki pageimages (600 px request), with curated Commons imageinfo overrides. Successful results are cached in localStorage for seven days. The browser caches image bytes separately. Credit links lead to file-specific licenses. Missing media retains an archive card or a drawn portrait. Live biographies are English Wikipedia excerpts, licensed CC BY-SA. The short summaries and controls are bilingual.
 
 The dates and statistics in `assets/js/data.js` are researched and baked in, since they
 come from published scholarly compilations rather than a live API:
@@ -92,21 +97,21 @@ python3 -m http.server 8080
 
 Then open <http://localhost:8080>.
 
-Opening `index.html` directly from the filesystem also works, though some browsers block
-the Wikipedia fetch under `file://` CORS rules — use a server if portraits don't appear.
+Test both / and /agama on the local server. Vercel can serve this directory as a static site without a build command.
 
 ## Structure
 
 ```
-index.html
+index.html              home
+agama/index.html        comparative history
 assets/
-  css/style.css     — theme, layout, animations
-  js/data.js        — eras, powers, events, figures, population series
-  js/app.js         — starfield, time machine, race bars, timeline, wiki fetch, quiz
+  css/style.css         shared tokens, layout, animation and reduced motion
+  land.svg              Natural Earth coastline crop
+  js/archive.js         language preference, API queue, credits and dialog
+  js/collection.js      exact article titles, object dates and era context
+  js/shell.js           shared stars, navigation, audio and language switch
+  js/data.js            home dataset and article references
+  js/home.js            Indonesian text, industrial eras and population chart
+  js/app.js             time machine, ranking, timeline, figures, quiz and certificate
+  js/faith.js           bilingual records, filters, parallel lanes and routes
 ```
-
-## Notes
-
-- Works down to 390px wide; no horizontal scroll at any breakpoint.
-- Honours `prefers-reduced-motion` — all animation collapses for users who ask for it.
-- Tested in Chromium with zero console errors.
