@@ -4,7 +4,7 @@ A bilingual static site covering **10,000 BC → today**: the powers that domina
 the world in each era, the banners they flew, the turning points, and the people who
 bent the story.
 
-No build step, no dependencies, no framework. Serve the repository root to use both routes. Indonesian is the default. The ID / EN control shares a preference across routes.
+Static HTML, CSS and browser JavaScript. Node serves local routes and validates the static production output without third-party runtime dependencies. Indonesian is the default. The ID / EN control shares a preference across routes.
 
 ## What's in it
 
@@ -25,6 +25,14 @@ No build step, no dependencies, no framework. Serve the repository root to use b
 - The 82 figures belong to eight eras (6 + 5 + 18 + 18 + 14 + 10 + 10 + 1). Tim Berners-Lee is the Digital Age entry.
 
 ## Interactive maps
+
+The world atlas uses Natural Earth's [50m shaded relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/) in WebP format, masked to the coastline. The public domain relief spans 90° N to 90° S and is cropped in CSS to 84° N through 60° S. A procedural grain layer substitutes for unavailable relief. Ship and satellite icons are from [OpenMoji](https://openmoji.org/) (1F6A2 and 1F6F0, black PNG, CSS gold tint, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The satellite is symbolic of the space age.
+
+`assets/js/relief.js` configures the eras, including a 1960–1991 Cold War overlay. Arcs are thematic connections across an era. They do not establish particular voyages, actual satellite orbits or simultaneous events. The 1991 CERN stop is shared with the transition to the digital era. Use +/−, double click, Shift + wheel, or 0 to reset zoom.
+
+## Country directory
+
+`/negara/` includes the [193 UN members](https://www.un.org/en/about-us/member-states) and [two non-member observer states](https://www.un.org/en/about-us/non-member-states). One highlighted milestone per entry distinguishes declarations, independence, restoration, union, constitutions and state formation. The [World Factbook independence field](https://thefactbook.org/fields/independence/2024) and individual country articles provide context. Current flags are from [flag-icons 7.10.0](https://github.com/lipis/flag-icons) under the [MIT license](assets/flags/LICENSE).
 
 Open the top-right menu for language selection and navigation. Play, scrub, zoom or reset the map on either route. The slider advances one milestone per step. Markers are reference locations and include past stops. Nearby sites share a marker at overview scale. The regional route lines are schematic and accumulate with the narrative. They do not establish contemporary travel or religious affiliation.
 
@@ -96,11 +104,18 @@ them off as real vexillology.
 
 ## Running it
 
+With Node.js and npm, run `npm run dev` and open <http://127.0.0.1:5173/overview/>.
+No packages to install. Use `npm run dev -- 8080` for an alternate port.
+The world map places illustrative banners near representative locations for active powers.
+Select a banner below the map to find it when zoomed in. Borders use the dated snapshot shown on the map.
+
+Alternatively, with Python 3.9+
+
 ```bash
 python serve.py 8183
 ```
 
-Open <http://127.0.0.1:8183/> or go directly to [the historical map](http://127.0.0.1:8183/overview/). The local server reads the section paths from `vercel.json`. Vercel serves the same routes without a build step. The separate /agama/ page uses its own index file.
+Open <http://127.0.0.1:8183/> or go directly to [the historical map](http://127.0.0.1:8183/overview/). The local server reads the section paths from `vercel.json`. Run `npm run build` to validate and assemble the site into `dist/` for Vercel. Both local servers expose `public/assets/` as `/assets/`.
 
 ## Structure
 

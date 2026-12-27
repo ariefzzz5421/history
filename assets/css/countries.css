@@ -1,0 +1,19 @@
+.gazette{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:30px 0 20px}
+.gazette label{min-width:0;color:var(--gold-2);font:500 .82rem var(--sans)}
+.gazette label:first-child{grid-column:1/-1}
+.gazette input,.gazette select{color-scheme:dark;color:var(--ink);background:#151518;border:1px solid #ad915f66;border-radius:10px;font:1rem var(--sans);padding:12px 10px;width:100%;margin-top:8px;height:48px}
+.country-meta,.country-head,.country-year{display:flex;align-items:center;gap:14px}
+.country-meta{justify-content:space-between;font:.83rem var(--mono);margin-bottom:18px}
+#countries{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.country{display:flex;flex-direction:column;gap:16px;min-width:0;background:linear-gradient(135deg,#201e1a,#101013 70%);border:1px solid #ac915448;border-radius:16px;padding:clamp(16px,2vw,24px);overflow-wrap:anywhere}
+.country-head img{border-radius:4px;box-shadow:0 0 0 1px #fff2;flex:none}
+.country h2{font:700 1.18rem/1.25 var(--sans);letter-spacing:-.025em}
+.country small,#notes{color:var(--ink-2);font:.8rem/1.65 var(--sans)}
+.country-year{border-top:1px solid var(--line);padding-top:14px;color:var(--gold-2);font:500 .82rem var(--sans)}
+.country-year strong{font:600 1.9rem var(--mono);letter-spacing:-.06em}
+.country p{color:#c6ccd5;font:.93rem/1.65 var(--sans)}
+.country .source{margin-top:auto}
+#more:not([hidden]){display:block;margin:28px auto}
+#notes{margin-top:40px;text-align:left;border-top:1px solid var(--line);padding:20px 0 40px}
+#notes a{color:var(--gold-2)}
+@media(min-width:760px){.gazette{grid-template-columns:2fr 1fr 1fr}.gazette label:first-child{grid-column:auto}}

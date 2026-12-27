@@ -17,14 +17,20 @@ class HistoryHandler(SimpleHTTPRequestHandler):
     def send_head(self):
         url = urlsplit(self.path)
         path = unquote(url.path)
-        if path + '/' in ROUTES or path == '/agama':
+        if path + '/' in ROUTES or path in ('/agama','/negara'):
             self.send_response(308)
             self.send_header('Location', path + '/' + ('?' + url.query if url.query else ''))
             self.end_headers()
             return
-        if path in ROUTES:
+        if path.startswith('/assets/sprites/') or path=='/assets/map-relief.webp':
+            asset=(ROOT/'public'/path.lstrip('/')).resolve()
+            if not asset.is_relative_to(ROOT/'public/assets') or not asset.is_file():
+                self.send_error(404)
+                return
+            self.path='/public'+path
+        elif path in ROUTES:
             self.path = ROUTES[path]
-        elif path not in ('/', '/index.html', '/agama/', '/agama/index.html'):
+        elif path not in ('/', '/index.html', '/agama/', '/agama/index.html', '/negara/', '/negara/index.html'):
             asset = (ROOT / path.lstrip('/')).resolve()
             if not asset.is_relative_to(ROOT / 'assets') or not asset.is_file():
                 self.send_error(404)

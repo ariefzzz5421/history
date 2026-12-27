@@ -1,0 +1,34 @@
+.atlas-sheet.world{isolation:isolate;background:url(../world.svg) center/100% 100% no-repeat,radial-gradient(ellipse,#0b1218,#050709)}
+.world .territories img{opacity:.73}
+.relief,.era-scene,.topography,.relief>svg,.arcs{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.topography{mask:url(../world.svg) center/100% 100%;overflow:hidden;mix-blend-mode:overlay;opacity:.83}
+.topography img{position:absolute;left:0;top:-4.16667%;width:100%;height:125%;filter:contrast(1.8) brightness(.56)}
+.topography svg{max-width:1080px;max-height:432px}
+.relief:after{content:'';position:absolute;inset:0;background:url(../coast.svg) center/100% 100% no-repeat}
+.currents{fill:none;stroke:#96bdc7;stroke-width:1;stroke-dasharray:4 9;opacity:.24;animation:drift 10s linear infinite alternate}
+@keyframes drift{to{transform:translateX(20px)}}
+.era-scene{background:radial-gradient(ellipse at 55% 38%,color-mix(in srgb,var(--aura) 13%,transparent),transparent 72%);animation:arrive .62s ease-out}
+@keyframes arrive{from{opacity:0}}
+.arcs{fill:none;stroke-width:1.4}
+.arcs .ink{stroke-dasharray:1;animation:trace-leg 1.3s ease-out both}
+.arc-light{position:absolute;inset:0;pointer-events:none}
+.arc-light:before{content:'';position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#fff4bb;box-shadow:0 0 8px 2px #ffc459}
+.world .topography{mix-blend-mode:soft-light;opacity:.95}
+.world .relief,.world .territories{transform:translateZ(0)}
+.world{overflow:clip}
+.landmark{position:absolute;width:28px;height:28px;display:grid;place-items:center;transform:translate(-50%,-50%);color:#ffdf99}
+.landmark.bob,.landmark.orbit{width:56px;height:48px}
+.landmark:before,.landmark.radar:after{content:'';position:absolute;width:calc(var(--radius)*2);height:calc(var(--radius)*2);background:radial-gradient(circle,#ffdd858c,#e9a63835 42%,transparent 70%);animation:aura var(--tempo) ease-in-out infinite alternate}
+.landmark.radar:after{background:none;border:1px solid #fbd38088;border-radius:50%;animation:sweep 3s ease-out infinite}
+.landmark svg,.landmark img{position:relative;width:28px;height:28px;background:#121318;border:1px solid #eac06c;border-radius:50%;padding:5px}
+.landmark img{width:34px;height:34px;padding:0;border:0;background:none;filter:brightness(0) invert(87%) sepia(47%) saturate(632%) drop-shadow(0 5px 3px #000)}
+.halo-only>*{visibility:hidden}
+.bob img{animation:bob 4s ease-in-out infinite alternate}
+.orbit img{animation:orbit 7s ease-in-out infinite alternate}
+@keyframes aura{from{opacity:.55;transform:scale(.78)}to{opacity:1;transform:scale(1.12)}}
+@keyframes sweep{from{transform:scale(.2)}to{transform:scale(1);opacity:0}}
+@keyframes bob{from{transform:translateY(-3px) rotate(-4deg)}to{transform:translateY(3px) rotate(4deg)}}
+@keyframes orbit{0%{transform:translate(-10px,4px)}50%{transform:translateY(-5px)}100%{transform:translate(10px,3px)}}
+.north{animation:sway 8s ease-in-out infinite alternate;transform-origin:50% 58%}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+.atlas-window:not(.in-view) *,.atlas-window:not(.in-view) *:before,.atlas-window:not(.in-view) *:after{animation-play-state:paused}

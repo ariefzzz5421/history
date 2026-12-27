@@ -20,7 +20,10 @@ function snapshotLayer(root){
     if(desired===snapshot)return;
     desired=snapshot;
     clearTimeout(demand);
-    layer.replaceChildren();
+    if(layer.lastElementChild?.getAttribute('src')==='/assets/maps/'+snapshot+'.svg'){
+      caption.textContent=tr('Peta ≈ ','Map ≈ ')+Math.abs(snapshot)+(snapshot<0?' BC':'');
+      return;
+    }
     caption.textContent=tr('Memuat peta…','Loading map…');
     // Dragging quickly should not start one image request per slider stop.
     demand=setTimeout(()=>{
@@ -29,11 +32,17 @@ function snapshotLayer(root){
       img.decoding='async';
       img.onload=()=>{
         if(desired!==snapshot)return;
-        layer.replaceChildren(img);
+        const old=layer.lastElementChild;
+        layer.replaceChildren(...(old?[old,img]:[img]));
+        if(old){
+          if(reduced)old.remove();
+          else old.animate([{opacity:.67},{opacity:0}],420).finished.then(()=>old.remove());
+        }
         caption.textContent=tr('Peta ≈ ','Map ≈ ')+Math.abs(snapshot)+(snapshot<0?' BC':'');
       };
       img.onerror=()=>{
         if(desired===snapshot){
+          layer.replaceChildren();
           caption.textContent=tr('Peta dasar','Base map');
           desired=null;
         }
@@ -44,7 +53,7 @@ function snapshotLayer(root){
 }
 
 // Geographic coordinates identify a reference location, not political boundaries.
-function journey(root,{regional=false,routes=[],onSelect,onOpen}){
+function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   const width=regional?930:1080, height=regional?444:432;
   const project=([lon,lat])=>regional?[(lon+15)*6,(60-lat)*6]:[(lon+180)*3,(84-lat)*3];
   const button=(key,label)=>`<button type="button" data-action="${key}" aria-label="${label}" title="${label}">${icon(key)}</button>`;
@@ -58,6 +67,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     [457,212,tr('ATLANTIK','ATLANTIC')],[775,295,tr('SAMUDRA HINDIA','INDIAN OCEAN')]
   ];
   root.innerHTML=`<div class="atlas-window">
+    <div class="gilt" aria-hidden="true">${'<i></i>'.repeat(4)}</div>
     <div class="atlas-viewport" tabindex="0" aria-label="${tr('Peta interaktif','Interactive map')}">
       <div class="atlas-sheet ${regional?'regional':'world'}" style="aspect-ratio:${width}/${height}">
         <div class="territories" aria-hidden="true"></div>
@@ -66,10 +76,11 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
         ${labels.map(([x,y,name])=>`<text x="${x}" y="${y}" text-anchor="middle">${name}</text>`).join('')}
         </svg>
         <div class="sites"></div>
+        <div class="flight" aria-hidden="true"></div>
         <button class="beacon" type="button"></button>
       </div>
     </div>
-    <div class="magnify">${button('plus',tr('Perbesar','Zoom in'))}${button('minus',tr('Perkecil','Zoom out'))}</div>
+    <div class="magnify">${button('plus',tr('Perbesar','Zoom in'))}<button type="button" data-action="fit" title="${tr('Zoom awal','Reset zoom')}">1×</button>${button('minus',tr('Perkecil','Zoom out'))}</div>
     <svg class="north" viewBox="0 0 60 74" aria-hidden="true"><text x="30" y="12" text-anchor="middle">${tr('U','N')}</text>
       <circle cx="30" cy="43" r="21"/><circle cx="30" cy="43" r="18" stroke-dasharray="1 4"/>
       <path d="M30 16 35 38 56 43 35 48 30 70 25 48 4 43 25 38Z"/><path fill="currentColor" d="M30 16V43L25 38ZM56 43H30L35 38ZM30 70V43L35 48ZM4 43H30L25 48Z"/></svg>
@@ -86,15 +97,42 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     <span>${tr('Perkiraan wilayah politik dan budaya','Approximate political and cultural regions')} ·
       <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener noreferrer">A. Ourednik</a>
       <a href="/assets/maps/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a> · Natural Earth</span>
+    ${regional?'':'<span>'+tr('Busur menunjukkan hubungan tematik, bukan jalur perjalanan pasti.','Arcs show thematic connections, not exact itineraries.')+' · <a href="https://openmoji.org/">OpenMoji</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>'}
   </div>`;
   const showLayer=snapshotLayer(root);
   const view=$('.atlas-viewport',root), sheet=$('.atlas-sheet',root), sites=$('.sites',root);
   const pin=$('.beacon',root), range=$('input',root), play=$('[data-action=play]',root);
+  const relief=regional?null:reliefMap(sheet,project);
+  let focus;
   let stops=[], current=0, timer=null, zoom=1, previous;
   const all=$('.all-pins',root);
+  const flight=$('.flight',sheet);
+  const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  function fly([x,y]){
+    const endX=pin.offsetLeft,endY=pin.offsetTop;
+    const distance=Math.hypot(endX-x,endY-y);
+    if(distance<32){
+      pin.animate([{opacity:.25},{opacity:1}],350);
+      return;
+    }
+    const lift=Math.min(distance*.33,110,(y+endY)*.45);
+    const curve='M'+x+' '+y+' Q'+(x+endX)/2+' '+((y+endY)/2-lift)+' '+endX+' '+endY;
+    flight.innerHTML='<svg width="100%" height="100%"><path d="'+curve+'" pathLength="1"/></svg><i></i>';
+    flight.lastChild.style.offsetPath='path("'+curve+'")';
+    pin.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],1050);
+    flight.animate([{opacity:1},{opacity:1,offset:.65},{opacity:0}],1600)
+      .finished.then(()=>flight.replaceChildren(),()=>{});
+  }
+  function cancelFlight(){
+    sheet.getAnimations().forEach(a=>a.cancel());
+    flight.getAnimations().forEach(a=>a.cancel());
+    flight.replaceChildren();
+    pin.getAnimations().forEach(a=>a.cancel());
+  }
   function updatePeriod(){
     const year=stops[current].year;
     showLayer(year);
+    focus=relief?.activate(year).cameraFocus;
     for(const mark of sites.children){
       const stop=stops[mark.dataset.index];
       mark.hidden=(!all.checked && stop.year>year) || stop===stops[current];
@@ -119,7 +157,11 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     view.scrollTo({left:pin.offsetLeft-view.clientWidth/2,top:pin.offsetTop-view.clientHeight/2,
       behavior:animate && !reduced?'smooth':'instant'});
   }
+  let lastChange=-Infinity;
   function show(index,animate=true){
+    const now=performance.now();
+    animate=animate && now-lastChange>120;
+    lastChange=now;
     current=index;
     const stop=stops[index];
     const before=[pin.offsetLeft,pin.offsetTop];
@@ -128,14 +170,18 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     pin.setAttribute('aria-label',stop.place+' · '+stop.title);
     pin.style.setProperty('--tint',stop.color||'var(--gold-2)');
     updatePeriod();
-    pin.getAnimations().forEach(animation=>animation.cancel());
+    cancelFlight();
     adjustLabels();
-    if(animate && !reduced && previous && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      pin.animate([{translate:`${before[0]-pin.offsetLeft}px ${before[1]-pin.offsetTop}px`},{translate:'0 0'}],
-        {duration:560,easing:'cubic-bezier(.22,.8,.28,1)'});
-    }
+    if(animate && !motion.matches && previous && previous!==stop)fly(before);
     previous=stop;
-    center(animate);
+    const cinematic=animate && !motion.matches && timer && focus && zoom===1;
+    if(cinematic && view.clientWidth>760){
+      const [fx,fy]=project([focus.lon,focus.lat]);
+      sheet.style.transformOrigin=fx/width*100+'% '+fy/height*100+'%';
+      sheet.animate([{transform:'scale(1)'},{transform:'scale('+focus.zoom+')'},{transform:'scale(1)'}],
+        {duration:2300,easing:'ease-in-out'});
+    }
+    center(animate && !motion.matches);
     range.value=index;
     range.style.setProperty('--played',index/Math.max(1,stops.length-1)*100+'%');
     range.setAttribute('aria-valuetext',stop.date+' · '+stop.title);
@@ -147,12 +193,16 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     const label=$('span',pin);
     if(!label)return;
     pin.classList.toggle('west',pin.offsetLeft>sheet.clientWidth-165);
+    relief?.layout();
+    layoutBanners?.();
+    const badges=$$(".kingdoms span,.era-scene:not(.retiring) .landmark:not(.halo-only)",sheet).map(el=>el.getBoundingClientRect());
     const overlap=label.getBoundingClientRect();
     for(const el of $$('.itineraries text',sheet)){
       const rect=el.getBoundingClientRect();
       const near=Math.abs(el.getAttribute('x')/width*sheet.clientWidth-pin.offsetLeft)<56 &&
         Math.abs(el.getAttribute('y')/height*sheet.clientHeight-pin.offsetTop)<28;
-      el.style.visibility=el.textContent===label.textContent || near || (rect.right>overlap.left && rect.left<overlap.right &&
+      const covered=badges.some(b=>rect.right>b.left && rect.left<b.right && rect.bottom>b.top && rect.top<b.bottom);
+      el.style.visibility=covered || el.textContent===label.textContent || near || (rect.right>overlap.left && rect.left<overlap.right &&
         rect.bottom>overlap.top && rect.top<overlap.bottom)?'hidden':'visible';
     }
   }
@@ -216,21 +266,63 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen}){
     root.classList.add('playing');
     timer=setInterval(()=>onSelect(current+1),3000);
   };
-  range.oninput=()=>seek(+range.value);
+  let frame;
+  range.oninput=()=>{
+    pause();
+    const next=+range.value;
+    cancelAnimationFrame(frame);
+    frame=requestAnimationFrame(()=>onSelect(next));
+  };
   $('[data-action=reset]',root).onclick=()=>{all.checked=false;scale(1);seek(0);};
-  function scale(next){
-    zoom=clamp(next,1,3);
+  const fit=$('[data-action=fit]',root);
+  function scale(next,point){
+    cancelFlight();
+    const ratio=clamp(next,1,4)/zoom;
+    zoom=clamp(next,1,4);
+    fit.textContent=zoom+'×';
     sheet.style.setProperty('--zoom',zoom);
     $('[data-action=minus]',root).disabled=zoom===1;
-    $('[data-action=plus]',root).disabled=zoom===3;
-    center(false);
+    $('[data-action=plus]',root).disabled=zoom===4;
+    if(point){
+      view.scrollLeft=(view.scrollLeft+point[0])*ratio-point[0];
+      view.scrollTop=(view.scrollTop+point[1])*ratio-point[1];
+    }else center(false);
     adjustLabels();
   }
   $('[data-action=plus]',root).onclick=()=>scale(zoom+.5);
   $('[data-action=minus]',root).onclick=()=>scale(zoom-.5);
+  fit.onclick=()=>scale(1);
+  view.onkeydown=e=>{
+    if(!['+','=','-','0'].includes(e.key)||e.ctrlKey||e.metaKey)return;
+    e.preventDefault();
+    scale(e.key==='0'?1:zoom+(e.key==='-'?-.5:.5));
+  };
+  view.ondblclick=e=>{
+    if(e.target.closest('button'))return;
+    const r=view.getBoundingClientRect();
+    scale(zoom===4?1:zoom+.5,[e.clientX-r.left,e.clientY-r.top]);
+  };
+  let wheelTime=-Infinity;
+  view.addEventListener('wheel',e=>{
+    if(!e.shiftKey||e.ctrlKey||!e.deltaY)return;
+    e.preventDefault();
+    if(e.timeStamp-wheelTime<110)return;
+    wheelTime=e.timeStamp;
+    const r=view.getBoundingClientRect();
+    scale(zoom-Math.sign(e.deltaY)*.5,[e.clientX-r.left,e.clientY-r.top]);
+  },{passive:false});
   scale(1);
-  new ResizeObserver(()=>{center(false);adjustLabels();}).observe(view);
-  new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)pause();}).observe(root);
+  let viewWidth;
+  new ResizeObserver(()=>{
+    if(viewWidth===view.clientWidth)return;
+    viewWidth=view.clientWidth;
+    cancelFlight();center(false);adjustLabels();
+  }).observe(view);
+  new IntersectionObserver(([entry])=>{
+    entry.target.classList.toggle('in-view',entry.isIntersecting);
+    relief?.sync();
+    if(!entry.isIntersecting)pause();
+  }).observe($('.atlas-window',root));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   $('#menu').addEventListener('click',pause);
   return {populate,show,pause};

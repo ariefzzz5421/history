@@ -87,6 +87,7 @@ saveProgress = () => ({...saveHome(),...exploreState});
     "2026":[-140,-12,"Global"]
   };
   const player=journey($('#worldJourney'),{
+    layoutBanners:placeBanners,
     onSelect:select,
     onOpen:i=>steps[i].source?$('#tl [data-event="'+(i-1)+'"]').click():TM.goto(steps[i].y)
   });
@@ -106,17 +107,69 @@ saveProgress = () => ({...saveHome(),...exploreState});
     }
     return flagSVG(flag,120,80);
   }
+  // Approximate reference points, not claims about capitals or borders.
+  const seats={
+    neolithic:[39,36],sumer:[45.6,31.3],akkad:[44,33],'egypt-old':[31,30],
+    'babylon-old':[44.4,32.5],'egypt-new':[32.6,25.7],assyria:[43,36],
+    'babylon-neo':[44.4,32.5],persia:[53,30],macedon:[22.5,40.8],
+    maurya:[85,25.6],han:[109,34],rome:[12.5,42],byzantine:[29,41],
+    sasanian:[44.6,33],umayyad:[36,33.5],abbasid:[44.4,33.3],tang:[109,34],
+    mongol:[103,47],mali:[-8,13],ottoman:[29,40],ming:[118.8,32],
+    inca:[-72,-13.5],spain:[-3.7,40],mughal:[78,27],qing:[116,40],
+    russia:[30,60],'france-nap':[2,49],britain:[0,51.5],'usa-ussr':[37.6,55.8],usa:[-77,39]
+  };
+  const sheet=$('.atlas-sheet',activePowers.parentElement);
+  const banners=document.createElement('div');
+  banners.className='kingdoms';
+  sheet.append(banners);
+  // Keep the active location, old event markers and neighbouring banners readable.
+  function placeBanners(){
+    const {left,top,width:w,height:h}=sheet.getBoundingClientRect();
+    const blocked=$$('.era-scene:not(.retiring) .landmark:not(.halo-only),.beacon,.beacon span,.atlas-pin:not([hidden])',sheet).map(el=>{
+      const r=el.getBoundingClientRect();
+      return [r.left-left,r.top-top,r.right-left,r.bottom-top];
+    });
+    const sizes=Array.from(banners.children,el=>[el,el.offsetWidth,el.offsetHeight]);
+    for(const [el,bw,bh] of sizes){
+      const [lon,lat]=seats[el.dataset.power];
+      const x=(lon+180)*w/360,y=(84-lat)*h/144;
+      let best=Infinity, bx,by;
+      for(let dy=-6;dy<=6;dy++){
+        for(const dx of [0,-.5,.5,-1,1,-1.5,1.5]){
+          const l=clamp(x-bw/2+dx*bw,8,w-bw-8),t=clamp(y-bh/2+dy*(bh+6),10,h-bh-10);
+          const count=blocked.filter(([a,b,c,d])=>l<c+5 && l+bw>a-5 && t<d+5 && t+bh>b-5).length;
+          const cost=count*1000+Math.hypot(l+bw/2-x,t+bh/2-y);
+          if(cost<best){best=cost;bx=l;by=t;}
+        }
+      }
+      blocked.push([bx,by,bx+bw,by+bh]);
+      el.style.left=bx+'px';
+      el.style.top=by+'px';
+      const dx=x-bx-bw/2,dy=y-by-bh/2;
+      el.style.setProperty('--length',Math.hypot(dx,dy)+'px');
+      el.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
+    }
+  }
+  activePowers.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    player.pause();
+    const target=banners.children[button.dataset.number];
+    target.scrollIntoView({block:'center',inline:'center',behavior:reduced?'instant':'smooth'});
+    if(!reduced)target.animate([{opacity:.35},{opacity:1}],{duration:450,iterations:2});
+  };
   let index=0;
   function select(next){
     index=clamp(next,0,steps.length-1);
-    player.show(index);
     exploreState.moment=index;
     $$('.era-dots span',track).forEach(dot=>dot.classList.toggle('current',+dot.dataset.dot===index));
     const step=steps[index], power=TM.powerAt(step.y);
     const era=eras.find(e=>e.id===step.tag);
     const live=HISTORY.powers.filter(p=>step.y>=p.start && step.y<=p.end);
     activePowers.innerHTML='<small>'+tr('Panji ilustratif','Illustrative banners')+' · '+fmtYear(step.y)+'</small>'+
-      live.map(p=>`<span>${periodFlag(p,era)}${p.name}</span>`).join('');
+      live.map((p,i)=>`<button type="button" data-number="${i}">${periodFlag(p,era)}${p.name}</button>`).join('');
+    banners.innerHTML=live.map(p=>`<div data-power="${p.id}"><i></i><span>${periodFlag(p,era)}${p.name}</span></div>`).join('');
+    player.show(index);
     for(const button of track.children) button.setAttribute('aria-pressed',button.dataset.era===step.tag);
     if(markers.dataset.group!==step.tag){
       markers.dataset.group=step.tag;

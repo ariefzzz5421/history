@@ -140,7 +140,7 @@ async function loadPicture(box,key,alt,credits,retry=false) {
 const galleryIO = new IntersectionObserver(entries => {
   for (const {target,isIntersecting} of entries) if (isIntersecting) {
     galleryIO.unobserve(target);
-    loadPicture(target,target.dataset.photo,target.closest('figure').querySelector('b').textContent,
+    loadPicture(target,target.dataset.photo,target.getAttribute('aria-label') || target.closest('figure').querySelector('b').textContent,
       target.closest('figure').querySelector('.credit'));
   }
 },{rootMargin:'240px'});

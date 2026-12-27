@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>History — Negara Dunia</title>
+<meta name="description" content="Jelajahi sejarah kemerdekaan dan pembentukan 195 negara di dunia.">
+<meta name="theme-color" content="#0B0B0D">
+<meta property="og:title" content="History — Negara Dunia">
+<meta property="og:description" content="Jelajahi sejarah kemerdekaan dan pembentukan 195 negara di dunia.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='21' fill='none' stroke='%23e6b450' stroke-width='3'/><path d='M23 19h18l-9 13z' fill='%23e6b450'/><path d='M23 45h18l-9-13z' fill='%23c9992e'/><path d='M22 19h20M22 45h20' stroke='%23e6b450' stroke-width='3.5' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=facf4fed15">
+<link rel="stylesheet" href="/assets/css/journey.css?v=e680fa96b0">
+<link rel="stylesheet" href="/assets/css/countries.css?v=19de3b4213">
+</head>
+<body>
+
+<div id="progress"></div>
+<canvas id="stars"></canvas>
+
+<nav id="nav"><a class="brand" href="/"><b>← History</b></a><button id="menu" aria-label="Menu" aria-controls="sections" aria-expanded="false"></button></nav>
+<main class="wrap atlas">
+  <p class="eyebrow" data-id="Atlas modern · 195 negara">Modern atlas · 195 countries</p>
+  <h1 data-id="Negara Dunia">World Countries</h1>
+  <p class="lede" data-id="Kapan sebuah negara berdiri? Telusuri tahun kemerdekaan, penyatuan, atau pembentukan pemerintahan modern. Setiap kartu menyoroti satu tonggak sejarah.">When did a country take shape? Explore independence, unification and the formation of modern governments. Each card highlights one milestone.</p>
+  <div class="gazette">
+    <label><span data-id="Cari negara atau tahun">Search by country or year</span><input id="find" type="search" placeholder="Indonesia, 1945…"></label>
+    <label><span data-id="Wilayah">Region</span><select id="region"></select></label>
+    <label><span data-id="Urutkan">Sort</span><select id="order"><option value="az">A – Z</option><option value="new" data-id="Terbaru">Newest</option><option value="old" data-id="Terlama">Oldest</option></select></label>
+  </div>
+  <div class="country-meta"><b id="total" role="status"></b><button class="tbtn" id="clear" data-id="Atur ulang">Reset</button></div>
+  <div id="countries"></div>
+  <button class="tbtn" id="more" data-id="Tampilkan lebih banyak">Show more</button>
+  <footer id="notes"></footer>
+</main>
+<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/><path class="mute" d="M2 2l20 20"/></svg></button>
+<script src="/assets/js/archive.js?v=a0297a9514"></script>
+<script src="/assets/js/shell.js?v=855c21a76b"></script>
+<script src="/assets/js/nations.js?v=05532a4fb5"></script>
+<script src="/assets/js/countries.js?v=7662a2bb8c"></script>
+</body></html>

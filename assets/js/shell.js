@@ -30,10 +30,11 @@ if (logoMount) logoMount.innerHTML = LOGO_SVG;
   const cv = $('#stars');
   if (!cv) return;
   const ctx = cv.getContext('2d');
-  let w, h, stars = [];
+  let w, h, last=0, stars = [];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function size() {
+    last=0;
     w = cv.width = innerWidth * devicePixelRatio;
     h = cv.height = innerHeight * devicePixelRatio;
     cv.style.width = innerWidth + 'px';
@@ -51,7 +52,10 @@ if (logoMount) logoMount.innerHTML = LOGO_SVG;
   size();
   addEventListener('resize', size);
 
-  function draw() {
+  function draw(now=0) {
+    requestAnimationFrame(draw);
+    if(now-last<40 || document.querySelector('.atlas-window.in-view') && last)return;
+    last=now;
     ctx.clearRect(0, 0, w, h);
     for (const st of stars) {
       st.tw += .014;
@@ -63,7 +67,6 @@ if (logoMount) logoMount.innerHTML = LOGO_SVG;
       st.y -= st.s;
       if (st.y < -4) { st.y = h + 4; st.x = Math.random() * w; }
     }
-    requestAnimationFrame(draw);
   }
   if (reduce) {
     for (const st of stars) { ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.284); ctx.fillStyle = `rgba(220,232,255,${st.a})`; ctx.fill(); }
@@ -109,6 +112,7 @@ const icons = {
   population:'M3 3v18h18M6 15l5-6 4 3 6-8m-5 0h5v5',
   figures:'M16 21v-2a6 5 0 0 0-12 0v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4q5 3 0 7m1 4q4 1 3 6',
   quiz:'M8 3h8v6a4 5 0 0 1-8 0zM8 5H3q0 7 6 7m7-7h5q0 7-6 7m-3 2v6m-5 1h10',
+  negara:'M3 22V3q4-2 9 0t9 0v11q-4 2-9 0t-9 0',
   agama:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
   stone:'M3 20h18M7 20 8 8H5V4h14v4h-3l1 12M8 8h8M12 12v4',
   bronze:'M2 20 12 3l10 17zM12 3l2 17M6 13h7m-9 4h10',
@@ -142,6 +146,7 @@ function icon(key){
     <a href="/figures/" data-id="Tokoh">Figures</a>
     <a href="/quiz/" data-id="Kuis">Quiz</a>
     <a class="route" href="/agama/" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
+    <a class="route" href="/negara/" data-id="Negara Dunia">World Countries</a>
     </div>
   </div>`;
   document.body.append(panel);
@@ -152,7 +157,7 @@ function icon(key){
     const label=ID?a.dataset.id:a.textContent;
     a.removeAttribute('data-id');
     a.innerHTML=icon(id||'agama')+'<span>'+label+'</span>';
-    if(!home && id==='agama') a.setAttribute('aria-current','page');
+    if(!home && a.pathname===location.pathname) a.setAttribute('aria-current','page');
   }
   menu.onclick=()=>{
     if(home){

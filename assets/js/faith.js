@@ -130,6 +130,7 @@ function renderLanes(selected,focus=0) {
   }));
   focusRecord(Number.isInteger(focus) && visible[focus]?focus:0);
   const centuries=[...new Set(visible.map(r=>r.century))];
+  $$('#parallel [data-photo]').forEach(el=>galleryIO.unobserve(el));
   $('#parallel').innerHTML=centuries.map(c=>{
     const group=visible.filter(r=>r.century===c);
     const year=c<0?(-c*100)+' – '+(-c*100-99)+' BC':(c*100-99)+' – '+(c*100)+' AD';
@@ -137,12 +138,18 @@ function renderLanes(selected,focus=0) {
       const cards=group.filter(r=>r.lane===i);
       if (!cards.length) return '';
       return `<div class="lane" style="--accent:${routes[i][0]}"><h3>${icon(emblems[i])}${label}</h3>${cards.map(r=>`
-        <article><small>${r.date} · ${evidence[r.type]}</small>
+        <article>
+        <figure class="faith-preview">
+          <a class="photo loading" data-photo="${escapeText(r.key)}" href="${article(r.key).url}" target="_blank" rel="noopener noreferrer" aria-label="Wikipedia · ${escapeText(r.title)}"></a>
+          <figcaption class="credit"></figcaption>
+        </figure>
+        <div><small>${r.date} · ${evidence[r.type]}</small>
         <h4>${r.title}</h4><p>${r.text}</p>
         <button data-record="${records.indexOf(r)}">${tr('Artefak & suasana','Artifacts & life')} →</button>
-        ${source(r.key)}</article>`).join('')}</div>`;
+        ${source(r.key)}</div></article>`).join('')}</div>`;
     }).join('')}</div></div>`;
   }).join('');
+  observeGallery($('#parallel'));
 }
 $('#lanes').onclick=e=>{
   const b=e.target.closest('button');
