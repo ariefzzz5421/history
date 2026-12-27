@@ -174,13 +174,9 @@ const ui=UI[document.documentElement.lang]||UI.id;
     <a class="route" href="/agama/" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
     <a class="route" href="/negara/" data-id="Negara Dunia">World Countries</a>
     </div>
-    <div class="theme-block">
-      <h3>${ui.theme}</h3>
-      <div class="theme-options"></div>
-    </div>
-    <div class="lang-block">
-      <h3>${ui.choose}</h3>
-      <div class="languages"></div>
+    <div class="drawer-controls">
+      <button type="button" class="theme-toggle" aria-label="${ui.theme}"></button>
+      <button type="button" class="lang-current" aria-haspopup="dialog" aria-label="${ui.choose}"></button>
     </div>
   </div>`;
   document.body.append(panel);
@@ -211,25 +207,38 @@ const ui=UI[document.documentElement.lang]||UI.id;
   panel.onclose=()=>menu.setAttribute('aria-expanded','false');
 })();
 $$('[data-id]').forEach(el=>{ if (ID) el.textContent=el.dataset.id; });
-$('.languages').innerHTML=LANGS.map(({code,flag,name})=>
-  `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="28" height="21"><span>${name}</span></button>`
-).join('');
+/* One centered language button in the drawer; the full list lives in a popup. */
+const langList=document.createElement('dialog');
+langList.id='langList';
+langList.setAttribute('aria-label',ui.choose);
+langList.innerHTML=`<div class="lang-list-card"><div class="languages">${
+  LANGS.map(({code,flag,name})=>
+    `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="28" height="21"><span>${name}</span></button>`
+  ).join('')
+}</div></div>`;
+document.body.append(langList);
+(function langCurrent(){
+  const cur=LANGS.find(l=>l.code===document.documentElement.lang)||LANGS[0];
+  const chevron='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  $('.lang-current').innerHTML=`<img src="/assets/flags/${cur.flag}.svg" alt="" width="28" height="21"><span>${cur.name}</span>${chevron}`;
+  $('.lang-current').onclick=()=>langList.showModal();
+  langList.onclick=e=>{ if(e.target===langList) langList.close(); };
+})();
 
 /* ------------------------------------------------------------------
-   Light / dark theme — two options in the sidebar, Circle Reveal on switch.
-   The pre-paint script in each page head sets data-theme before CSS
-   paints, so a saved light theme never flashes dark first.
+   Light / dark theme — one centered toggle in the sidebar; tapping it
+   switches theme with a Circle Reveal from the toggle. The pre-paint
+   script in each page head sets data-theme before CSS paints, so a
+   saved light theme never flashes dark first.
    ------------------------------------------------------------------ */
 (function theme(){
   const moon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>';
   const sun='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
-  const box=$('.theme-options');
-  box.innerHTML=
-    `<button type="button" data-theme-choice="dark">${moon}<span>${ui.dark}</span></button>`+
-    `<button type="button" data-theme-choice="light">${sun}<span>${ui.light}</span></button>`;
+  const btn=$('.theme-toggle');
   const isLight=()=>document.documentElement.dataset.theme==='light';
   function render(){
-    for(const b of box.children) b.setAttribute('aria-pressed',String((b.dataset.themeChoice==='light')===isLight()));
+    btn.innerHTML=(isLight()?sun:moon)+`<span>${isLight()?ui.light:ui.dark}</span>`;
+    btn.setAttribute('aria-pressed',String(isLight()));
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta) meta.content=isLight()?'#F4EEE1':'#0B0B0D';
   }
@@ -238,10 +247,8 @@ $('.languages').innerHTML=LANGS.map(({code,flag,name})=>
     try{ localStorage.setItem('history.theme',next); }catch{}
     render();
   }
-  box.onclick=e=>{
-    const btn=e.target.closest('button'); if(!btn) return;
-    const next=btn.dataset.themeChoice;
-    if((next==='light')===isLight()) return;
+  btn.onclick=()=>{
+    const next=isLight()?'dark':'light';
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!document.startViewTransition || reduce){ apply(next); return; }
     const r=btn.getBoundingClientRect();
@@ -280,7 +287,9 @@ document.body.append(langConfirm);
 let pendingLang=null;
 $('.languages').onclick=e=>{
   const code=e.target.closest('button')?.lang;
-  if (!code || code===document.documentElement.lang) return;
+  if (!code) return;
+  langList.close();
+  if (code===document.documentElement.lang) return;
   const target=LANGS.find(l=>l.code===code), t=UI[code]||UI.en;
   pendingLang=code;
   langConfirm.querySelector('img').src=`/assets/flags/${target.flag}.svg`;

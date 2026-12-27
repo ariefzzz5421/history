@@ -549,24 +549,32 @@ body:has(dialog[open]){overflow:hidden}
 
 
 /* ============================================================
-   Theme (sidebar, 2 columns) + language picker (1 compact column)
+   Drawer controls: one centered column — a single theme toggle
+   (tap switches, Circle Reveal) and a single language button
+   that opens the language list popup. No headings.
    ============================================================ */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:1}
 ::view-transition-old(root){z-index:0}
 
-.theme-block{margin-top:auto;padding-top:22px}
-.lang-block{padding-top:20px}
-.theme-block h3,.lang-block h3{font:600 1.05rem var(--sans);color:var(--ink);margin-bottom:12px}
-.theme-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.theme-options button{
-  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
-  min-height:50px;padding:10px;border-radius:14px;
-  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink-2);
-  font:600 .9rem var(--sans);transition:border-color .25s,background .25s,color .25s;
+.drawer-controls{margin-top:auto;padding-top:22px;display:grid;grid-template-columns:1fr;gap:10px}
+.theme-toggle,.lang-current{
+  display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;
+  min-height:50px;padding:10px;border-radius:14px;text-align:center;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);
+  font:600 .92rem var(--sans);transition:border-color .25s,background .25s,color .25s;
 }
-.theme-options button:hover{border-color:#e5bf7780;color:var(--ink)}
-.theme-options button[aria-pressed="true"]{border-color:var(--gold);background:rgba(230,180,80,.08);color:var(--ink)}
+.theme-toggle:hover,.lang-current:hover{border-color:#e5bf7780}
+.theme-toggle{border-color:var(--gold);background:rgba(230,180,80,.08)}
+.lang-current img{width:28px;height:21px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.lang-current svg{flex:none;color:var(--ink-2)}
+#langList{border:0;padding:0;background:transparent;max-width:min(92vw,360px);width:100%}
+#langList::backdrop{background:rgba(0,0,0,.55)}
+.lang-list-card{
+  padding:14px;border-radius:20px;color:var(--ink);
+  background:linear-gradient(160deg,#1c1811,#12100c);border:1px solid #e5bf7759;
+  box-shadow:0 30px 80px rgba(0,0,0,.55);max-height:min(86dvh,640px);overflow-y:auto;
+}
 .languages{display:grid;grid-template-columns:1fr;gap:7px}
 .languages button{
   display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
@@ -645,11 +653,12 @@ html[data-theme="light"] #sections{background:linear-gradient(148deg,#fbf3df,#f4
 html[data-theme="light"] #sections::backdrop{background:rgba(36,28,16,.45)}
 html[data-theme="light"] #nav #menu,
 html[data-theme="light"] .menu-top button{background:#fffaf0;border-color:#96690f40}
-html[data-theme="light"] .languages button,html[data-theme="light"] .theme-options button{background:rgba(255,252,244,.65)}
+html[data-theme="light"] .languages button,html[data-theme="light"] .theme-toggle,html[data-theme="light"] .lang-current{background:rgba(255,252,244,.65)}
+html[data-theme="light"] .lang-list-card{background:linear-gradient(160deg,#fffaf0,#f4eee1);border-color:#96690f59}
 html[data-theme="light"] .confirm-card{background:linear-gradient(160deg,#fffaf0,#f4eee1);border-color:#96690f59}
 html[data-theme="light"] .confirm-actions button{background:rgba(255,252,244,.7)}
-html[data-theme="light"] .languages button img{box-shadow:0 0 0 1px rgba(84,64,32,.2)}
-html[data-theme="light"] .languages button[aria-pressed="true"],html[data-theme="light"] .theme-options button[aria-pressed="true"]{background:rgba(150,105,15,.1)}
+html[data-theme="light"] .languages button img,html[data-theme="light"] .lang-current img{box-shadow:0 0 0 1px rgba(84,64,32,.2)}
+html[data-theme="light"] .languages button[aria-pressed="true"],html[data-theme="light"] .theme-toggle{background:rgba(150,105,15,.1)}
 html[data-theme="light"] .historical-view,
 html[data-theme="light"] #plot{background:radial-gradient(ellipse at 10% 0,rgba(150,105,15,.08),transparent 70%),linear-gradient(145deg,#fffaf0,#f1e8d5)}
 html[data-theme="light"] #population #plot{background:linear-gradient(140deg,#fffaf0,#f1e8d5 64%)}
