@@ -187,7 +187,10 @@
 .time-deck [data-action=reset],.time-deck [data-action=full]{grid-column:auto;grid-row:1}
 .time-caption{min-width:0}
 .deck-music{display:grid;place-items:center}
-.time-deck .experience-controls{position:static;z-index:auto}
+/* No floating music button: the Orchestra toggle only exists inline in
+   the map deck (journey.js moves it there); hidden everywhere else. */
+body .experience-controls{display:none}
+.time-deck .experience-controls{display:flex;position:static;z-index:auto}
 .time-deck .experience-button{width:44px;height:44px;border-radius:12px;background:#171616;border:1px solid #e5bf7740;color:var(--gold-2);box-shadow:none;backdrop-filter:none}
 .time-deck .deck-speed{width:auto;min-width:44px;padding:0 8px;font:700 .82rem var(--mono);font-variant-numeric:tabular-nums}
 @media(min-width:800px){.time-deck{grid-template-columns:auto minmax(140px,22%) 1fr auto auto auto auto}}
