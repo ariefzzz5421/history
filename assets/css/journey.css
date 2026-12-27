@@ -47,8 +47,9 @@
 .north{position:absolute;top:10px;right:14px;width:clamp(38px,5vw,62px);color:var(--gold-2);stroke:currentColor;fill:none;pointer-events:none}
 .north text{fill:currentColor;font:13px var(--serif);stroke:none}
 .map-source{position:absolute;left:12px;bottom:9px;font:10px var(--mono);color:var(--ink-2);pointer-events:none}
-.time-deck{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:#0e0e0fde}
-.time-deck [data-action=reset]{grid-column:-2;grid-row:1}
+.time-deck{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;padding:16px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;background:#0e0e0fde}
+.time-deck [data-action=reset]{grid-column:-3;grid-row:1}
+.time-deck [data-action=full]{grid-column:-2;grid-row:1}
 .time-deck [data-action=play]{background:var(--gold);color:#17120b;border-radius:50%}
 .time-deck [data-action=play]:hover{background:var(--gold-2);color:#161310}
 .time-deck [data-action=play] svg{fill:currentColor;stroke-width:2.3px}
@@ -66,7 +67,7 @@
 #lanes svg,.lane h3 svg{width:18px;height:18px}
 #lanes{scroll-margin-top:80px}
 @media(min-width:800px){
-  .time-deck{grid-template-columns:auto minmax(155px,24%) 1fr auto;min-height:110px;gap:20px}
+  .time-deck{grid-template-columns:auto minmax(155px,24%) 1fr auto auto;min-height:110px;gap:20px}
   .time-scale{grid-column:3;grid-row:1}
 }
 @media(max-width:550px){
@@ -174,3 +175,19 @@
   .magnify button{width:36px;height:36px}
   .north{top:auto;bottom:18px;right:18px}
 }
+
+/* Full view: map + time controls fill the viewport */
+.map-full{position:fixed;inset:0;height:100dvh;z-index:160;background:var(--bg);padding:12px;display:flex;flex-direction:column;overflow:auto}
+.map-full .atlas-window{flex:1;min-height:0;display:flex}
+.map-full .atlas-viewport{flex:1;max-height:none}
+.map-full .map-key{margin-top:10px}
+
+/* Movie-subtitle rotate hint, portrait full view only */
+.rotate-hint{display:none}
+@media(orientation:portrait) and (max-width:700px){
+.map-full .rotate-hint{display:flex;align-items:center;gap:9px;position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;background:rgba(0,0,0,.72);color:#fff;font:700 .86rem var(--sans);letter-spacing:.02em;padding:9px 16px;border-radius:999px;text-shadow:0 1px 3px #000;animation:rotate-hint 4.2s ease forwards}
+.map-full .rotate-hint svg{width:19px;height:19px;color:var(--gold-2);animation:rotate-phone 1.6s ease-in-out infinite}
+@keyframes rotate-phone{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@keyframes rotate-hint{0%{opacity:0;transform:translate(-50%,8px)}12%,82%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-6px)}}
+}
+@media(prefers-reduced-motion:reduce){.map-full .rotate-hint,.map-full .rotate-hint svg{animation:none}}

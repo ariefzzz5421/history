@@ -3,6 +3,8 @@
 Object.assign(icons,{
   play:'M7 4 20 12 7 20Z', pause:'M8 5v14m8-14v14',
   reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
+  expand:'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5',
+  shrink:'M4 9h5V4m6 5h5V4m0 11h-5v5M9 15H4v5',
   plus:'M5 12h14m-7-7v14', minus:'M5 12h14',
   menorah:'M12 3v17M7 21h10M3 4v5a9 7 0 0 0 18 0V4M6 4v5a6 4 0 0 0 12 0V4M9 4v5a3 2 0 0 0 6 0V4',
   cross:'M10 2h4v6h6v4h-6v10h-4V12H4V8h6Z',
@@ -91,7 +93,9 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     <div class="time-caption"><strong></strong><span></span></div>
     <div class="time-scale"><input type="range" aria-label="${tr('Urutan peristiwa','Event sequence')}" min="0" step="1"><div></div></div>
     ${button('reset',tr('Kembali ke awal','Back to start'))}
+    ${button('full',tr('Layar penuh','Full view'))}
   </div>
+  <div class="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3.5 9a9 9 0 0 1 3-3.2M20.5 15a9 9 0 0 1-3 3.2"/></svg><span>${tr('Putar HP untuk layar lebar','Rotate your phone for a wider view')}</span></div>
   <div class="map-key">
     <label><input type="checkbox" class="all-pins"> ${tr('Semua titik waktu','All time markers')}</label>
   </div>`;
@@ -270,6 +274,21 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     frame=requestAnimationFrame(()=>onSelect(next));
   };
   $('[data-action=reset]',root).onclick=()=>{all.checked=false;scale(1);seek(0);};
+  const full=$('[data-action=full]',root);
+  full.setAttribute('aria-expanded','false');
+  let fullHome=null;
+  function setFull(on){
+    if(on&&!fullHome){fullHome=document.createComment('map-home');root.after(fullHome);document.body.append(root);}
+    if(!on&&fullHome){fullHome.after(root);fullHome.remove();fullHome=null;}
+    root.classList.toggle('map-full',on);
+    document.documentElement.style.overflow=on?'hidden':'';
+    full.innerHTML=icon(on?'shrink':'expand');
+    full.title=full.ariaLabel=on?tr('Kecilkan','Minimize'):tr('Layar penuh','Full view');
+    full.setAttribute('aria-expanded',String(on));
+    if(on)full.focus({preventScroll:true});
+  }
+  full.onclick=()=>setFull(!root.classList.contains('map-full'));
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
   const fit=$('[data-action=fit]',root);
   function scale(next,point){
     cancelFlight();
