@@ -705,20 +705,16 @@ html[data-theme="light"] #historyIntro,html[data-theme="light"] #historyLoader{b
 @keyframes hg-draw{to{stroke-dashoffset:0}}
 @keyframes hg-sand{to{opacity:1}}
 @keyframes hg-rise{to{opacity:1;transform:none}}
-/* Route loader: official History logo, simple + light, thin progress line. */
-#historyLoader{gap:18px;background:color-mix(in srgb,var(--bg,#0b0b0d) 92%,transparent);animation:loader-in .3s ease both}
+/* Route loader: official History logo only (no progress bar, no blue dot) —
+   the whole mark spins smoothly, then rests a beat before the next turn. */
+#historyLoader{background:color-mix(in srgb,var(--bg,#0b0b0d) 92%,transparent);animation:loader-in .3s ease both}
 html[data-theme="light"] #historyLoader{background:#f4eee1}
 @keyframes loader-in{from{opacity:0}to{opacity:1}}
 #historyLoader .loader-mark{width:64px;height:64px;animation:loader-rise .45s cubic-bezier(.22,1,.36,1) both}
-#historyLoader .loader-mark svg{width:100%;height:100%;display:block;overflow:visible}
-#historyLoader .lg-ring-outer{transform-box:view-box;transform-origin:32px 32px;animation:loader-spin 8s linear infinite}
-#historyLoader .lg-now{transform-box:view-box;transform-origin:32px 32px;animation:loader-spin 8s linear infinite}
-#historyLoader .loader-line{position:relative;width:88px;height:2px;border-radius:2px;background:rgba(230,180,80,.18);overflow:hidden}
-#historyLoader .loader-line i{position:absolute;inset:0;width:42%;border-radius:2px;background:linear-gradient(90deg,transparent,#e6b450,transparent);animation:loader-sweep 1.4s cubic-bezier(.65,0,.35,1) infinite}
+#historyLoader .loader-mark svg{width:100%;height:100%;display:block;overflow:visible;transform-origin:center;animation:loader-spin 2.4s cubic-bezier(.65,0,.35,1) infinite}
 @keyframes loader-rise{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes loader-spin{to{transform:rotate(360deg)}}
-@keyframes loader-sweep{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
-@media (prefers-reduced-motion:reduce){#historyIntro .hg *,#historyIntro .word{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#historyLoader,#historyLoader .loader-mark,#historyLoader .lg-ring-outer,#historyLoader .lg-now,#historyLoader .loader-line i{animation:none!important}}
+@keyframes loader-spin{0%{transform:rotate(0deg)}70%,100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#historyIntro .hg *,#historyIntro .word{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#historyLoader,#historyLoader .loader-mark,#historyLoader .loader-mark svg{animation:none!important}}
 .foot-simple{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
 .foot-simple span{font:700 1rem var(--serif);color:var(--gold-2);letter-spacing:.04em}
 .foot-simple small{font:.72rem var(--sans);color:var(--ink-3)}

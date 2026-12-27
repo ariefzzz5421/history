@@ -378,8 +378,9 @@ langConfirm.onclick=e=>{
     loader.id = 'historyLoader';
     loader.setAttribute('role', 'status');
     loader.setAttribute('aria-label', 'History');
-    /* Official History logo (same LOGO_SVG as header/footer), unique gradient id. */
-    loader.innerHTML = '<div class="loader-mark">' + LOGO_SVG.replaceAll('lgGold', 'lgGoldLoader') + '</div><div class="loader-line" aria-hidden="true"><i></i></div>';
+    /* Official History logo (same LOGO_SVG as header/footer), unique gradient id.
+       Loader only: blue "now" dot removed, no progress bar — whole mark spins (CSS). */
+    loader.innerHTML = '<div class="loader-mark">' + LOGO_SVG.replaceAll('lgGold', 'lgGoldLoader').replace(/<circle class="lg-now"[^>]*\/>/, '') + '</div>';
     document.body.appendChild(loader);
     setTimeout(() => loader.remove(), 4000); // failsafe if navigation stalls
   });
