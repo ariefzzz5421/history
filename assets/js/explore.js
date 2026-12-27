@@ -229,7 +229,12 @@ saveProgress = () => ({...saveHome(),...exploreState});
   const number=new Intl.NumberFormat(tr('id-ID','en-US'),{minimumFractionDigits:1,maximumFractionDigits:1});
   const value=n=>number.format(n/1e9);
   const ranges=[[1800,2100],[1800,2026],[2000,2100]];
-  root.innerHTML=`<div class="plot-top">
+  root.innerHTML=`<div class="pop-odometer" aria-label="${tr('Estimasi populasi dunia saat ini','Estimated world population right now')}">
+    <div class="odo-label"><span class="live-dot"></span>${tr('Populasi dunia sekarang · estimasi langsung','World population now · live estimate')}</div>
+    <div class="odo-digits" id="odoDigits" aria-hidden="true"></div>
+    <small>${tr('Interpolasi proyeksi menengah PBB WPP 2024 (1 Jan 2026–1 Jan 2027) · bertambah bersih ±2,2 jiwa/detik · bukan sensus real-time','Interpolated from UN WPP 2024 medium projection (1 Jan 2026–1 Jan 2027) · net +~2.2 people/sec · not a real-time census')}</small>
+    </div>
+  <div class="plot-top">
     <div><span id="periodLabel"></span><div class="population-value"><strong id="popValue"></strong> ${tr('miliar jiwa','billion people')}</div>
     <small id="change"></small></div>
     <div class="range-options">${ranges.map(([a,b],i)=>`<button data-range="${i}">${i===0?tr('Semua','All'):a+'–'+b}</button>`).join('')}</div>
@@ -237,6 +242,36 @@ saveProgress = () => ({...saveHome(),...exploreState});
     <div id="graph" role="slider" tabindex="0" aria-label="${tr('Populasi per tahun','Population by year')}"></div>
     <div class="legend-pop"><span>${tr('Estimasi','Estimates')}</span><span>${tr('Proyeksi PBB','UN forecast')}</span>
     <small>${tr('Geser atau gunakan tombol ← →','Drag or use ← →')}</small></div>`;
+  (function odometer(){
+    const el=$('#odoDigits'); if(!el) return;
+    const A=8266245291, B=8335111500, T0=Date.UTC(2026,0,1), T1=Date.UTC(2027,0,1);
+    const fmt=n=>Math.floor(n).toLocaleString('en-US');
+    let cols=[];
+    function build(str){
+      el.innerHTML=''; cols=[];
+      for(const ch of str){
+        if(ch===','){const s=document.createElement('span');s.className='odo-sep';s.textContent=',';el.appendChild(s);cols.push(null);continue;}
+        const d=document.createElement('span');d.className='odo-digit';
+        d.innerHTML='<span class="col">'+'0123456789'.split('').map(n=>`<span>${n}</span>`).join('')+'</span>';
+        el.appendChild(d); cols.push(d.firstChild);
+      }
+    }
+    let last='';
+    function tick(){
+      const now=Date.now();
+      const t=Math.min(1,Math.max(0,(now-T0)/(T1-T0)));
+      const str=fmt(A+(B-A)*t);
+      if(str!==last){
+        if(str.length!==last.length) build(str);
+        [...str].forEach((ch,i)=>{ if(cols[i]) cols[i].style.transform=`translateY(-${ch}em)`; });
+        el.parentElement.setAttribute('aria-label', str+' '+tr('jiwa','people'));
+        last=str;
+      }
+      if(!document.hidden) setTimeout(()=>requestAnimationFrame(tick),120);
+      else setTimeout(tick,1000);
+    }
+    tick();
+  })();
   const graph=$('#graph');
   let range=Number.isInteger(resume.range) && ranges[resume.range]?resume.range:0;
   let selected=Number.isFinite(resume.populationYear)?resume.populationYear:cutoff;
