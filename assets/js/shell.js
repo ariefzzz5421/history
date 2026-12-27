@@ -135,7 +135,6 @@ function icon(key){
   panel.setAttribute('aria-label','Menu');
   panel.innerHTML=`<div class="drawer-body">
     <div class="menu-top"><b>History</b><button aria-label="${tr('Tutup','Close')}" autofocus>×</button></div>
-    <div class="lang-row"><span>${tr('Bahasa','Language')}</span><div class="languages"></div></div>
     <div class="navlinks">
     <a href="/overview/" data-id="Peta historis">Historical map</a>
     <a href="/machine/" data-id="Mesin Waktu">Time Machine</a>
@@ -147,6 +146,10 @@ function icon(key){
     <a href="/quiz/" data-id="Kuis">Quiz</a>
     <a class="route" href="/agama/" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
     <a class="route" href="/negara/" data-id="Negara Dunia">World Countries</a>
+    </div>
+    <div class="lang-block">
+      <h3>${tr('Pilih bahasa','Choose language')}</h3>
+      <div class="languages"></div>
     </div>
   </div>`;
   document.body.append(panel);
@@ -177,7 +180,56 @@ function icon(key){
   panel.onclose=()=>menu.setAttribute('aria-expanded','false');
 })();
 $$('[data-id]').forEach(el=>{ if (ID) el.textContent=el.dataset.id; });
-$('.languages').innerHTML=['id','en'].map(code=>`<button lang="${code}" aria-pressed="${code===document.documentElement.lang}">${code.toUpperCase()}</button>`).join(' | ');
+const LANGS=[
+  {code:'id',flag:'id',name:'Bahasa<br>Indonesia'},
+  {code:'en',flag:'gb',name:'English'}
+];
+$('.languages').innerHTML=LANGS.map(({code,flag,name})=>
+  `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="34" height="26"><span>${name}</span></button>`
+).join('');
+
+/* ------------------------------------------------------------------
+   Light / dark theme — pill in the nav, Circle Reveal on switch.
+   The pre-paint script in each page head sets data-theme before CSS
+   paints, so a saved light theme never flashes dark first.
+   ------------------------------------------------------------------ */
+(function theme(){
+  const btn=document.createElement('button');
+  btn.id='themeToggle'; btn.type='button';
+  const moon='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>';
+  const sun='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
+  const isLight=()=>document.documentElement.dataset.theme==='light';
+  function render(){
+    const light=isLight();
+    btn.innerHTML=(light?sun:moon)+'<span>'+(light?tr('TERANG','LIGHT'):tr('GELAP','DARK'))+'</span>';
+    btn.setAttribute('aria-pressed',light);
+    btn.setAttribute('aria-label',light?tr('Ganti ke tema gelap','Switch to dark theme'):tr('Ganti ke tema terang','Switch to light theme'));
+    const meta=document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.content=light?'#F4EEE1':'#0B0B0D';
+  }
+  function apply(next){
+    document.documentElement.dataset.theme=next;
+    try{ localStorage.setItem('history.theme',next); }catch{}
+    render();
+  }
+  btn.onclick=()=>{
+    const next=isLight()?'dark':'light';
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!document.startViewTransition || reduce){ apply(next); return; }
+    const r=btn.getBoundingClientRect();
+    const x=r.left+r.width/2, y=r.top+r.height/2;
+    const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+    const transition=document.startViewTransition(()=>apply(next));
+    transition.ready.then(()=>{
+      document.documentElement.animate(
+        {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${radius}px at ${x}px ${y}px)`]},
+        {duration:650,easing:'cubic-bezier(.65,0,.35,1)',pseudoElement:'::view-transition-new(root)'}
+      );
+    }).catch(()=>{});
+  };
+  render();
+  $('#nav').insertBefore(btn,$('#menu'));
+})();
 // Transfer current controls once on a language switch in this tab.
 let saveProgress=()=>({});
 const resume=(()=>{
@@ -188,7 +240,7 @@ const resume=(()=>{
   } catch { return {}; }
 })();
 $('.languages').onclick=e=>{
-  const code=e.target.lang;
+  const code=e.target.closest('button')?.lang;
   if (!code || code===document.documentElement.lang) return;
   try {
     localStorage.setItem('history.lang',code);

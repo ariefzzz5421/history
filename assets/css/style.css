@@ -2,6 +2,7 @@
    History — 12,000 years on one page
    ============================================================ */
 
+html[data-theme="dark"]{color-scheme:dark}
 :root{
   --bg:        #0B0B0D;
   --bg-2:      #0c1018;
@@ -468,10 +469,8 @@ footer a{ color:var(--ink-2) }
 :where(main,nav,header,footer,dialog) *{min-width:0}
 :focus-visible,input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button{cursor:pointer}
-.route,.languages button,#menu,.lane button{color:var(--gold-2);background:none;border:0;text-decoration:none;font:500 .85rem var(--sans)}
-.languages{white-space:nowrap;color:var(--ink-3);font:13px var(--mono)}
-.languages button{font:inherit;color:inherit;padding:10px 3px}
-.languages [aria-pressed=true],.route:hover{color:var(--gold)}
+.route,#menu,.lane button{color:var(--gold-2);background:none;border:0;text-decoration:none;font:500 .85rem var(--sans)}
+.route:hover{color:var(--gold)}
 #sound{display:grid;place-items:center;position:fixed;bottom:max(16px,env(safe-area-inset-bottom));right:16px;z-index:100;background:#161514;color:var(--gold-2);border:1px solid #856837;border-radius:50%;width:46px;height:46px;box-shadow:0 6px 25px #0009}
 #sound[aria-pressed=true]{color:var(--bg);background:var(--gold)}
 #sound[aria-pressed=true] .mute{display:none}
@@ -480,7 +479,6 @@ button{cursor:pointer}
   .brand{font-size:1rem;gap:5px}
   .brand .logo{width:24px;height:24px}
   .route{font-size:.77rem}
-  .languages button{padding:10px 1px}
   #hero{padding-inline:0}
   .hero-stats{display:grid;grid-template-columns:repeat(2,1fr)}
   .bar-label{display:grid;gap:2px}
@@ -548,3 +546,99 @@ body:has(dialog[open]){overflow:hidden}
 .sheet .collection-title+small{color:var(--ink-2)}
 .rail{scrollbar-width:thin;scrollbar-color:#856837 transparent}
 @media(min-width:950px){.rail figure{flex-basis:35%}}
+
+
+/* ============================================================
+   Theme pill (nav) + language picker (drawer foot)
+   ============================================================ */
+#themeToggle{
+  margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:44px;
+  padding:0 16px;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.04);border:1px solid #e5bf7759;color:var(--gold-2);
+  font:600 .72rem var(--sans);letter-spacing:.14em;transition:border-color .25s,background .25s;
+}
+#themeToggle:hover{border-color:var(--gold)}
+nav#nav #menu{margin-left:10px}
+@media(max-width:540px){#themeToggle{padding:0 12px;height:40px}}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:1}
+::view-transition-old(root){z-index:0}
+
+.lang-block{margin-top:auto;padding-top:22px}
+.lang-block h3{font:600 1.05rem var(--sans);color:var(--ink);margin-bottom:14px}
+.languages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.languages button{
+  display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;
+  min-height:64px;padding:12px 14px;border-radius:14px;
+  background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink-2);
+  font:500 .92rem/1.3 var(--sans);transition:border-color .25s,background .25s,color .25s;
+}
+.languages button img{width:34px;height:26px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.languages button:hover{border-color:#e5bf7780;color:var(--ink)}
+.languages button[aria-pressed="true"]{border-color:var(--gold);background:rgba(230,180,80,.08);color:var(--ink)}
+
+/* ============================================================
+   Light theme — warm paper, dark gold. The atlas map plate
+   stays dark on purpose: its SVG labels are drawn for dark.
+   ============================================================ */
+html[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4eee1; --bg-2:#efe6d4;
+  --panel:rgba(255,252,244,.72); --panel-2:rgba(90,70,35,.07);
+  --line:rgba(84,64,32,.18);
+  --ink:#241c10; --ink-2:#57492f; --ink-3:#77664a;
+  --gold:#96690f; --gold-2:#7c5608; --cyan:#0e7490; --rose:#c2410c;
+}
+html[data-theme="light"] #stars{opacity:0}
+html[data-theme="light"] nav{background:linear-gradient(#f4eee1e8,#f4eee19e)}
+html[data-theme="light"] #themeToggle{background:rgba(255,252,244,.7);border-color:#96690f59}
+html[data-theme="light"] ::-webkit-scrollbar-track{background:#e9dfc9}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:#c4ab78}
+html[data-theme="light"] #hero h1{
+  background:linear-gradient(180deg,#3a2c14 15%,#96690f 62%,#6e4d0c 100%);
+  -webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 12px 40px rgba(150,105,15,.18));
+}
+html[data-theme="light"] .counter{text-shadow:none}
+html[data-theme="light"] .hstat b,
+html[data-theme="light"] .year-read{color:var(--ink)}
+html[data-theme="light"] .machine-box{box-shadow:0 30px 80px -50px rgba(84,64,32,.45)}
+html[data-theme="light"] .bar-track{background:rgba(84,64,32,.12)}
+html[data-theme="light"] .bar-flag svg,
+html[data-theme="light"] .reign svg{box-shadow:0 0 0 1px rgba(84,64,32,.2)}
+html[data-theme="light"] .tbtn.on{color:#fff8ec}
+html[data-theme="light"] .era-head{background:rgba(244,238,225,.92)}
+html[data-theme="light"] .fig:hover{box-shadow:0 26px 50px -26px rgba(84,64,32,.5)}
+html[data-theme="light"] .fig-img{background:linear-gradient(150deg,#e8dcc2,#d9c9a3)}
+html[data-theme="light"] .modal{background:rgba(36,28,16,.55)}
+html[data-theme="light"] .modal-card{background:linear-gradient(160deg,#fffaf0,#f4eee1)}
+html[data-theme="light"] .skeleton{background:linear-gradient(90deg,#e3d5b8,#efe4cb,#e3d5b8);background-size:200% 100%}
+html[data-theme="light"] .cert-preview{background:#efe6d4}
+html[data-theme="light"] #sound{background:#fffaf0;border-color:#b98f3e;box-shadow:0 6px 25px rgba(84,64,32,.3)}
+html[data-theme="light"] .gallery figure,
+html[data-theme="light"] #waves article,
+html[data-theme="light"] #map,
+html[data-theme="light"] .lane article,
+html[data-theme="light"] #plot{background:linear-gradient(150deg,#fffaf0,#f1e8d5)}
+html[data-theme="light"] .photo{background:radial-gradient(ellipse,#f3e9d2,#e7dabd)}
+html[data-theme="light"] .photo.loading{background:linear-gradient(100deg,#eadfc6 25%,#f7efdb 50%,#eadfc6 75%);background-size:200% 100%}
+html[data-theme="light"] #archive{background:#fbf6ea}
+html[data-theme="light"] #archive::backdrop{background:rgba(36,28,16,.55)}
+html[data-theme="light"] #archive .modal-close{background:#f1e8d5}
+html[data-theme="light"] #sections{background:linear-gradient(148deg,#fbf3df,#f4eee1 44%);border-left-color:#96690f33}
+html[data-theme="light"] #sections::backdrop{background:rgba(36,28,16,.45)}
+html[data-theme="light"] #nav #menu,
+html[data-theme="light"] .menu-top button{background:#fffaf0;border-color:#96690f40}
+html[data-theme="light"] .languages button{background:rgba(255,252,244,.65)}
+html[data-theme="light"] .languages button img{box-shadow:0 0 0 1px rgba(84,64,32,.2)}
+html[data-theme="light"] .languages button[aria-pressed="true"]{background:rgba(150,105,15,.1)}
+html[data-theme="light"] .historical-view,
+html[data-theme="light"] #plot{background:radial-gradient(ellipse at 10% 0,rgba(150,105,15,.08),transparent 70%),linear-gradient(145deg,#fffaf0,#f1e8d5)}
+html[data-theme="light"] #population #plot{background:linear-gradient(140deg,#fffaf0,#f1e8d5 64%)}
+html[data-theme="light"] #eraTrack i{background:#fffaf0}
+html[data-theme="light"] .range-options{background:rgba(255,250,240,.7)}
+html[data-theme="light"] .range-options button:hover{color:var(--ink)}
+html[data-theme="light"] .gazette input,
+html[data-theme="light"] .gazette select{color-scheme:light;background:#fffaf0}
+html[data-theme="light"] .country{background:linear-gradient(135deg,#fffaf0,#f1e8d5 70%)}
+html[data-theme="light"] .country p{color:var(--ink-2)}

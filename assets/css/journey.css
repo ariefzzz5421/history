@@ -9,13 +9,11 @@
 #sections[open]{animation:enter-menu .25s ease-out}
 #sections::backdrop{background:#030305b8}
 @keyframes enter-menu{from{transform:translateX(100%)}}
-.drawer-body{min-height:100%;padding:14px 20px 25px}
-.menu-top,.lang-row{display:flex;align-items:center;justify-content:space-between}
+.drawer-body{min-height:100%;padding:14px 20px 25px;display:flex;flex-direction:column}
+.navlinks{margin-top:14px}
+.menu-top{display:flex;align-items:center;justify-content:space-between}
 .menu-top b{font:700 1.55rem var(--serif);color:var(--gold)}
 .menu-top button{font-size:1.55rem}
-.lang-row{padding:14px 4px;margin:16px 0;border-block:1px solid var(--line);font-size:.9rem}
-.languages button{min-width:42px;font-size:.9rem}
-.languages [aria-pressed=true]{background:#e6b45019;border-radius:9px}
 .navlinks a{display:flex;align-items:center;gap:15px;border-radius:11px;min-height:48px;padding:0 12px;color:var(--ink-2);text-decoration:none;font:500 .9rem var(--sans)}
 .navlinks a:hover,.navlinks a:focus-visible,.navlinks [aria-current],#nav #menu:hover,.time-deck button:hover{background:#e6b45018;color:var(--gold-2)}
 .navlinks .route{border-top:1px solid var(--line);margin-top:8px;color:var(--gold)}
