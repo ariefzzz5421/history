@@ -213,16 +213,30 @@ langList.id='langList';
 langList.setAttribute('aria-label',ui.choose);
 langList.innerHTML=`<div class="lang-list-card"><div class="languages">${
   LANGS.map(({code,flag,name})=>
-    `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="28" height="21"><span>${name}</span></button>`
+    `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="24" height="18"><span>${name}</span></button>`
   ).join('')
 }</div></div>`;
 document.body.append(langList);
+/* Anchor a popup to the language button so it grows out of the
+   button itself: centered on the button, sitting just above it,
+   transform-origin at the button's center. */
+function anchorPopup(dialog,width){
+  const r=$('.lang-current').getBoundingClientRect();
+  const w=Math.min(width,innerWidth-24), cx=r.left+r.width/2;
+  const left=Math.max(12,Math.min(cx-w/2,innerWidth-w-12));
+  dialog.style.left=left+'px';
+  dialog.style.right='auto'; dialog.style.top='auto';
+  dialog.style.bottom=Math.max(12,innerHeight-r.top+8)+'px';
+  dialog.style.transformOrigin=(cx-left)+'px 100%';
+}
 (function langCurrent(){
   const cur=LANGS.find(l=>l.code===document.documentElement.lang)||LANGS[0];
-  const chevron='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
-  $('.lang-current').innerHTML=`<img src="/assets/flags/${cur.flag}.svg" alt="" width="28" height="21"><span>${cur.name}</span>${chevron}`;
-  $('.lang-current').onclick=()=>langList.showModal();
+  $('.lang-current').innerHTML=`<img src="/assets/flags/${cur.flag}.svg" alt="" width="24" height="18"><span>${cur.name}</span>`;
+  const btn=$('.lang-current');
+  btn.setAttribute('aria-expanded','false');
+  btn.onclick=()=>{ anchorPopup(langList,264); langList.showModal(); btn.setAttribute('aria-expanded','true'); };
   langList.onclick=e=>{ if(e.target===langList) langList.close(); };
+  langList.onclose=()=>btn.setAttribute('aria-expanded','false');
 })();
 
 /* ------------------------------------------------------------------
@@ -296,6 +310,7 @@ $('.languages').onclick=e=>{
   langConfirm.querySelector('h3').textContent=t.confirm(target.name);
   langConfirm.querySelector('.confirm-cancel').textContent=t.cancel;
   langConfirm.querySelector('.confirm-ok').textContent=t.change;
+  anchorPopup(langConfirm,300);
   langConfirm.showModal();
 };
 langConfirm.onclick=e=>{

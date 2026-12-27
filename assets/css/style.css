@@ -557,47 +557,48 @@ body:has(dialog[open]){overflow:hidden}
 ::view-transition-new(root){z-index:1}
 ::view-transition-old(root){z-index:0}
 
-.drawer-controls{margin-top:auto;padding-top:22px;display:grid;grid-template-columns:1fr;gap:10px}
+.drawer-controls{margin-top:auto;margin-inline:auto;width:min(232px,100%);padding-top:18px;display:grid;grid-template-columns:1fr;gap:8px}
 .theme-toggle,.lang-current{
   display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;
-  min-height:50px;padding:10px;border-radius:14px;text-align:center;
+  min-height:42px;padding:8px 14px;border-radius:12px;text-align:center;
   background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);
-  font:600 .92rem var(--sans);transition:border-color .25s,background .25s,color .25s;
+  font:600 .88rem var(--sans);transition:border-color .25s,background .25s,color .25s;
 }
 .theme-toggle:hover,.lang-current:hover{border-color:#e5bf7780}
 .theme-toggle{border-color:var(--gold);background:rgba(230,180,80,.08)}
-.lang-current img{width:28px;height:21px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
-.lang-current svg{flex:none;color:var(--ink-2)}
-#langList{border:0;padding:0;background:transparent;max-width:min(92vw,360px);width:100%}
+.lang-current img{width:24px;height:18px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+#langList{position:fixed;margin:0;border:0;padding:0;background:transparent;width:min(264px,calc(100vw - 24px))}
+#langList[open],#langConfirm[open]{animation:popup-from-button .22s cubic-bezier(.22,1,.36,1)}
+@keyframes popup-from-button{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
 #langList::backdrop{background:rgba(0,0,0,.55)}
 .lang-list-card{
-  padding:14px;border-radius:20px;color:var(--ink);
+  padding:10px;border-radius:16px;color:var(--ink);
   background:linear-gradient(160deg,#1c1811,#12100c);border:1px solid #e5bf7759;
-  box-shadow:0 30px 80px rgba(0,0,0,.55);max-height:min(86dvh,640px);overflow-y:auto;
+  box-shadow:0 24px 60px rgba(0,0,0,.55);max-height:min(70dvh,520px);overflow-y:auto;
 }
-.languages{display:grid;grid-template-columns:1fr;gap:7px}
+.languages{display:grid;grid-template-columns:1fr;gap:6px}
 .languages button{
   display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;
-  min-height:46px;padding:7px 12px;border-radius:12px;
+  min-height:40px;padding:6px 10px;border-radius:10px;
   background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink-2);
-  font:500 .88rem/1.25 var(--sans);transition:border-color .25s,background .25s,color .25s;
+  font:500 .85rem/1.25 var(--sans);transition:border-color .25s,background .25s,color .25s;
 }
-.languages button img{width:28px;height:21px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.languages button img{width:24px;height:18px;object-fit:cover;border-radius:4px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
 .languages button:hover{border-color:#e5bf7780;color:var(--ink)}
 .languages button[aria-pressed="true"]{border-color:var(--gold);background:rgba(230,180,80,.08);color:var(--ink)}
 .languages button[aria-pressed="true"]::after{content:"✓";margin-left:auto;color:var(--gold);font-weight:700}
-#langConfirm{border:0;padding:0;background:transparent;max-width:min(92vw,360px);width:100%}
+#langConfirm{position:fixed;margin:0;border:0;padding:0;background:transparent;width:min(300px,calc(100vw - 24px))}
 #langConfirm::backdrop{background:rgba(0,0,0,.55)}
 .confirm-card{
-  text-align:center;padding:26px 22px 20px;border-radius:20px;color:var(--ink);
+  text-align:center;padding:20px 18px 16px;border-radius:16px;color:var(--ink);
   background:linear-gradient(160deg,#1c1811,#12100c);border:1px solid #e5bf7759;
   box-shadow:0 30px 80px rgba(0,0,0,.55);
 }
-.confirm-card img{width:44px;height:33px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
-.confirm-card h3{font:600 1.12rem/1.35 var(--sans);margin:14px 0 20px}
+.confirm-card img{width:38px;height:29px;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1px rgba(255,255,255,.16)}
+.confirm-card h3{font:600 1.02rem/1.35 var(--sans);margin:12px 0 16px}
 .confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .confirm-actions button{
-  min-height:48px;border-radius:13px;cursor:pointer;font:600 .95rem var(--sans);
+  min-height:42px;border-radius:11px;cursor:pointer;font:600 .9rem var(--sans);
   background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--ink-2);
 }
 .confirm-actions .confirm-ok{background:rgba(230,180,80,.14);border-color:var(--gold);color:var(--gold-2)}
