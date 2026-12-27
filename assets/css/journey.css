@@ -307,3 +307,28 @@ body .experience-controls{display:none}
 /* No pinch zoom on the map itself: one-finger pan only */
 .atlas-viewport{touch-action:pan-x pan-y}
 .map-full .atlas-viewport{touch-action:pan-x pan-y}
+
+/* ===== Full View: more full, X hides with HUD, exact year, clean icons ===== */
+/* Exact year of the moment, centered under its title in the dock */
+.cinema-year{margin-top:3px;font:700 clamp(.8rem,2.6vh,.95rem) var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-2);text-shadow:0 1px 6px #000,0 1px 3px #000}
+.cinema-dock.dock-in .cinema-year{animation:dock-in .75s cubic-bezier(.22,1,.36,1) .09s both}
+@media(prefers-reduced-motion:reduce){.cinema-dock.dock-in .cinema-year{animation:none}}
+/* Exit (X) fades out together with the rest of the HUD while playing;
+   tapping/clicking the map wakes the whole HUD (X included) back. */
+.map-full .cinema-exit{transition:opacity .45s ease,visibility .45s}
+.map-full.hud-hidden .cinema-exit{opacity:0;visibility:hidden;pointer-events:none}
+/* Clean frame: icons from moments outside the current year frame (already
+   passed or still ahead) fade away while playing / in Full View, leaving
+   only the active beacon. They return on pause / exit. Era landmark icons
+   hide too; their soft aura glow stays as shaded geography. */
+.atlas-sheet button.atlas-pin{transition:background-color .2s,opacity .45s ease,visibility .45s}
+.landmark>*{transition:opacity .45s ease,visibility .45s}
+.playing .atlas-pin,.map-full .atlas-pin{opacity:0;visibility:hidden;pointer-events:none}
+.playing .landmark>*,.map-full .landmark>*{opacity:0;visibility:hidden}
+/* More full: in landscape the sheet covers the whole viewport height
+   (edge-to-edge, no black bars top/bottom); the viewport pans to the
+   active place. Portrait keeps the full-width fit under the rotate hint. */
+@media(orientation:landscape){
+  .map-full .atlas-viewport{align-items:center}
+  .map-full .atlas-sheet{margin:0 auto;width:calc(max(100dvw,calc(100dvh*var(--ar)))*var(--zoom,1))}
+}

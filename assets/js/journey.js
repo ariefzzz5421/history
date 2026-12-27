@@ -95,6 +95,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     <div class="cinema-dock" aria-live="polite">
       <div class="cinema-meta"></div>
       <div class="cinema-subtitle"></div>
+      <div class="cinema-year"></div>
       <div class="cinema-summary"></div>
     </div>
     <div class="cinema-progress" aria-hidden="true"><i></i></div>
@@ -207,8 +208,11 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     $('.time-caption span',root).textContent=stop.title;
     const dock=$('.cinema-dock',root);
     $('.cinema-meta',dock).textContent=[stop.date,stop.era,stop.region||stop.place].filter(Boolean).join(' · ');
-    $('.cinema-eyebrow',root).textContent=$('.cinema-meta',dock).textContent;
+    // Exact year sits under the title in the dock, so the top eyebrow
+    // only carries era · region (no duplicated date).
+    $('.cinema-eyebrow',root).textContent=[stop.era,stop.region||stop.place].filter(Boolean).join(' · ');
     $('.cinema-subtitle',dock).textContent=stop.subtitle||stop.title;
+    $('.cinema-year',dock).textContent=stop.date;
     $('.cinema-summary',dock).textContent=stop.summary||'';
     dock.classList.remove('dock-in'); void dock.offsetWidth; dock.classList.add('dock-in');
     if(timer){startedAt=performance.now();elapsedBefore=0;}
