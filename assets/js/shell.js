@@ -9,12 +9,12 @@ const LOGO_SVG = `
       <stop offset="0" stop-color="#f5d78e"/><stop offset="1" stop-color="#c9992e"/>
     </linearGradient>
   </defs>
-  <circle cx="32" cy="32" r="28" fill="none" stroke="url(#lgGold)" stroke-width="2.4"
+  <circle class="lg-ring-outer" cx="32" cy="32" r="28" fill="none" stroke="url(#lgGold)" stroke-width="2.4"
           stroke-dasharray="3 7" stroke-linecap="round" opacity=".6"/>
-  <circle cx="32" cy="32" r="21" fill="none" stroke="url(#lgGold)" stroke-width="2.4"/>
+  <circle class="lg-ring-inner" cx="32" cy="32" r="21" fill="none" stroke="url(#lgGold)" stroke-width="2.4"/>
   <g class="lg-sand">
-    <path d="M23 19h18l-9 13z" fill="url(#lgGold)"/>
-    <path d="M23 45h18l-9-13z" fill="url(#lgGold)" opacity=".5"/>
+    <path class="lg-sand-top" d="M23 19h18l-9 13z" fill="url(#lgGold)"/>
+    <path class="lg-sand-bottom" d="M23 45h18l-9-13z" fill="url(#lgGold)" opacity=".5"/>
     <path d="M22 19h20M22 45h20" stroke="url(#lgGold)" stroke-width="3.4" stroke-linecap="round"/>
   </g>
   <circle class="lg-now" cx="60" cy="32" r="3.6" fill="#4cc9f0"/>
@@ -376,8 +376,10 @@ langConfirm.onclick=e=>{
     if (document.getElementById('historyLoader')) return;
     const loader = document.createElement('div');
     loader.id = 'historyLoader';
-    loader.setAttribute('aria-hidden', 'true');
-    loader.innerHTML = HG;
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-label', 'History');
+    /* Official History logo (same LOGO_SVG as header/footer), unique gradient id. */
+    loader.innerHTML = '<div class="loader-mark">' + LOGO_SVG.replaceAll('lgGold', 'lgGoldLoader') + '</div><div class="loader-line" aria-hidden="true"><i></i></div>';
     document.body.appendChild(loader);
     setTimeout(() => loader.remove(), 4000); // failsafe if navigation stalls
   });
