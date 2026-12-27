@@ -558,6 +558,13 @@ body:has(dialog[open]){overflow:hidden}
 ::view-transition-old(root){z-index:0}
 
 .drawer-controls{margin-top:auto;margin-inline:auto;width:min(232px,100%);padding-top:18px;display:grid;grid-template-columns:1fr;gap:8px}
+.drawer-music{display:block}
+.drawer-music .experience-controls{display:flex;position:static;width:100%}
+.drawer-music .experience-button{display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;min-height:42px;padding:8px 14px;border-radius:12px;text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--ink);font:600 .88rem var(--sans);box-shadow:none;backdrop-filter:none;transition:border-color .25s,background .25s,color .25s}
+.drawer-music .experience-button:hover{border-color:#e5bf7780;transform:none}
+.drawer-music .experience-button svg{width:17px;height:17px;flex:none}
+.drawer-music .music-pulse{position:static;flex:none}
+.drawer-music .music-panel{position:fixed;z-index:5;top:max(70px,calc(env(safe-area-inset-top) + 58px));right:12px;bottom:max(12px,env(safe-area-inset-bottom));left:auto;width:min(410px,calc(100vw - 24px));max-height:none}
 .theme-toggle,.lang-current{
   display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;
   min-height:42px;padding:8px 14px;border-radius:12px;text-align:center;

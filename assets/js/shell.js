@@ -175,11 +175,24 @@ const ui=UI[document.documentElement.lang]||UI.id;
     <a class="route" href="/negara/" data-id="Negara Dunia">World Countries</a>
     </div>
     <div class="drawer-controls">
+      <span class="drawer-music"></span>
       <button type="button" class="theme-toggle" aria-label="${ui.theme}"></button>
       <button type="button" class="lang-current" aria-haspopup="dialog" aria-label="${ui.choose}"></button>
     </div>
   </div>`;
   document.body.append(panel);
+  /* Music lives in the sidebar, above the light/dark theme button. */
+  const musicAside=document.querySelector('.experience-controls');
+  if(musicAside){
+    const btn=musicAside.querySelector('[data-music-toggle]');
+    if(btn && !btn.querySelector('.drawer-music-label')){
+      const label=document.createElement('span');
+      label.className='drawer-music-label';
+      label.textContent=tr('Musik','Music');
+      btn.append(label);
+    }
+    $('.drawer-music',panel).append(musicAside);
+  }
   menu.innerHTML=icon('menu');
   const links=$$('a',panel);
   links.forEach((a,i)=>{

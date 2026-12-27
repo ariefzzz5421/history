@@ -104,7 +104,6 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     <div class="time-caption"><strong></strong><span></span></div>
     <div class="time-scale"><input type="range" aria-label="${tr('Urutan peristiwa','Event sequence')}" min="0" step="1"><div></div></div>
     ${button('reset',tr('Kembali ke awal','Back to start'))}
-    <span class="deck-music"></span>
     <button type="button" class="deck-speed" data-action="speed" aria-label="${tr('Kecepatan putar','Playback speed')}" title="${tr('Kecepatan putar','Playback speed')}">1×</button>
     ${button('full',tr('Layar penuh','Full view'))}
   </div>
@@ -191,6 +190,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     cancelFlight();
     adjustLabels();
     if(animate && !motion.matches && previous && previous!==stop)fly(before);
+    const flownFrom=previous;
     previous=stop;
     const cinematic=animate && !motion.matches && timer && focus && zoom===1;
     if(cinematic && view.clientWidth>760){
@@ -214,10 +214,21 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     if(timer){startedAt=performance.now();elapsedBefore=0;}
     kenBurns?.cancel(); kenBurns=null;
     if(timer && root.classList.contains('map-full') && !motion.matches){
+      /* Smooth flyover across the shaded geography: drift in from the
+         previous moment's direction while easing the zoom, then settle
+         with a slow push toward the active place. */
       const [px,py]=project(stop.loc);
-      sheet.style.transformOrigin=px/width*100+'% '+py/height*100+'%';
-      kenBurns=sheet.animate([{transform:'scale(1.02)'},{transform:'scale(1.14)'}],
-        {duration:momentMs(),easing:'ease-out',fill:'forwards'});
+      const from=flownFrom && flownFrom!==stop ? project(flownFrom.loc) : null;
+      const dx=from ? clamp((from[0]-px)/width*sheet.clientWidth*.22,-84,84)
+                    : (0.5-px/width)*44;
+      const dy=from ? clamp((from[1]-py)/height*sheet.clientHeight*.22,-42,42)
+                    : (0.5-py/height)*22;
+      sheet.style.transformOrigin='50% 50%';
+      kenBurns=sheet.animate([
+        {transform:'translate('+dx+'px,'+dy+'px) scale(1.1)'},
+        {transform:'translate('+(dx*.35)+'px,'+(dy*.35-4)+'px) scale(1.07)',offset:.45},
+        {transform:'translate(0,-6px) scale(1.05)'}
+      ],{duration:momentMs(),easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
     }
     if(index===stops.length-1) pause();
   }
@@ -382,13 +393,6 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     root.dataset.nativeFs=document.fullscreenElement?'1':'';
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
-  // Music toggle lives inline in the deck (beside reset / Full View) so the
-  // floating button never covers the scrubber or the 2026 label.
-  const musicAside=document.querySelector('.experience-controls');
-  if(musicAside && !musicAside.dataset.inDeck){
-    musicAside.dataset.inDeck='1';
-    $('.deck-music',root).append(musicAside);
-  }
   const fit=$('[data-action=fit]',root);
   function scale(next,point){
     cancelFlight();
