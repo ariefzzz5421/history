@@ -125,7 +125,7 @@ function renderLanes(selected,focus=0) {
   visible=records.filter(r=>selected===5?r.regional:!selected||r.lane===selected-1);
   player.populate(visible.map(r=>{
     const loc=locations[r.key];
-    return {loc,year:r.year,place:loc[2],date:r.date,title:r.title,color:routes[r.lane][0],
+    return {loc,year:r.year,place:loc[2],region:loc[2],date:r.date,title:r.title,era:lanes[r.lane],subtitle:r.subtitle||r.title,summary:r.text,color:routes[r.lane][0],
       symbol:r.key==='id:Prasasti_Hantang'?'shrine':emblems[r.lane]};
   }));
   focusRecord(Number.isInteger(focus) && visible[focus]?focus:0);

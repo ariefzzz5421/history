@@ -93,7 +93,7 @@ saveProgress = () => ({...saveHome(),...exploreState});
   });
   player.populate(steps.map(step=>{
     const loc=locations[step.y];
-    return {loc,year:step.y,place:loc[2],date:fmtYear(step.y),title:step.t,symbol:loc[2]==='Global'?'modern':step.tag};
+    return {loc,year:step.y,place:loc[2],region:loc[2],date:fmtYear(step.y),title:step.t,era:eras.find(e=>e.id===step.tag)?.name,subtitle:step.subtitle||step.t,summary:step.d,symbol:loc[2]==='Global'?'modern':step.tag};
   }));
   const activePowers=document.createElement('div');
   activePowers.className='period-powers';

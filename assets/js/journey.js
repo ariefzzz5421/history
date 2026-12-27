@@ -5,6 +5,8 @@ Object.assign(icons,{
   reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
   expand:'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5',
   shrink:'M4 9h5V4m6 5h5V4m0 11h-5v5M9 15H4v5',
+  full:'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5',
+  close:'M5 5l14 14M19 5L5 19',
   plus:'M5 12h14m-7-7v14', minus:'M5 12h14',
   menorah:'M12 3v17M7 21h10M3 4v5a9 7 0 0 0 18 0V4M6 4v5a6 4 0 0 0 12 0V4M9 4v5a3 2 0 0 0 6 0V4',
   cross:'M10 2h4v6h6v4h-6v10h-4V12H4V8h6Z',
@@ -87,15 +89,29 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
       <circle cx="30" cy="43" r="21"/><circle cx="30" cy="43" r="18" stroke-dasharray="1 4"/>
       <path d="M30 16 35 38 56 43 35 48 30 70 25 48 4 43 25 38Z"/><path fill="currentColor" d="M30 16V43L25 38ZM56 43H30L35 38ZM30 70V43L35 48ZM4 43H30L25 48Z"/></svg>
     <small class="map-source snapshot"></small>
+    <div class="cinema-vignette" aria-hidden="true"></div>
+    <button type="button" class="cinema-exit" data-action="exit" aria-label="${tr('Keluar layar penuh','Exit full view')}" title="${tr('Keluar layar penuh','Exit full view')}">${icon('close')}</button>
+    <div class="cinema-dock" aria-live="polite">
+      <div class="cinema-meta"></div>
+      <div class="cinema-subtitle"></div>
+      <div class="cinema-summary"></div>
+    </div>
+    <div class="cinema-progress" aria-hidden="true"><i></i></div>
   </div>
   <div class="time-deck">
     ${button('play',tr('Putar linimasa','Play timeline'))}
     <div class="time-caption"><strong></strong><span></span></div>
     <div class="time-scale"><input type="range" aria-label="${tr('Urutan peristiwa','Event sequence')}" min="0" step="1"><div></div></div>
     ${button('reset',tr('Kembali ke awal','Back to start'))}
+    <span class="deck-music"></span>
+    <button type="button" class="deck-speed" data-action="speed" aria-label="${tr('Kecepatan putar','Playback speed')}" title="${tr('Kecepatan putar','Playback speed')}">1×</button>
     ${button('full',tr('Layar penuh','Full view'))}
   </div>
-  <div class="rotate-hint" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3.5 9a9 9 0 0 1 3-3.2M20.5 15a9 9 0 0 1-3 3.2"/></svg><span>${tr('Putar HP untuk layar lebar','Rotate your phone for a wider view')}</span></div>
+  <div class="rotate-hint" role="dialog" aria-label="${tr('Putar HP untuk peta sinematik penuh','Rotate your phone for the full cinematic map')}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M3.5 9a9 9 0 0 1 3-3.2M20.5 15a9 9 0 0 1-3 3.2"/></svg>
+    <span>${tr('Putar HP untuk peta sinematik penuh','Rotate your phone for the full cinematic map')}</span>
+    <button type="button" data-action="portrait">${tr('Lanjut potret','Continue in portrait')}</button>
+  </div>
   <div class="map-key">
     <label><input type="checkbox" class="all-pins"> ${tr('Semua titik waktu','All time markers')}</label>
   </div>`;
@@ -105,6 +121,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   const relief=regional?null:reliefMap(sheet,project);
   let focus;
   let stops=[], current=0, timer=null, zoom=1, previous;
+  let speed=1, raf=null, startedAt=0, elapsedBefore=0, kenBurns=null, hudTimer=null;
   const all=$('.all-pins',root);
   const flight=$('.flight',sheet);
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -187,6 +204,19 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     range.setAttribute('aria-valuetext',stop.date+' · '+stop.title);
     $('.time-caption strong',root).textContent=stop.date;
     $('.time-caption span',root).textContent=stop.title;
+    const dock=$('.cinema-dock',root);
+    $('.cinema-meta',dock).textContent=[stop.date,stop.era,stop.region||stop.place].filter(Boolean).join(' · ');
+    $('.cinema-subtitle',dock).textContent=stop.subtitle||stop.title;
+    $('.cinema-summary',dock).textContent=stop.summary||'';
+    dock.classList.remove('dock-in'); void dock.offsetWidth; dock.classList.add('dock-in');
+    if(timer){startedAt=performance.now();elapsedBefore=0;}
+    kenBurns?.cancel(); kenBurns=null;
+    if(timer && root.classList.contains('map-full') && !motion.matches){
+      const [px,py]=project(stop.loc);
+      sheet.style.transformOrigin=px/width*100+'% '+py/height*100+'%';
+      kenBurns=sheet.animate([{transform:'scale(1.02)'},{transform:'scale(1.14)'}],
+        {duration:momentMs(),easing:'ease-out',fill:'forwards'});
+    }
     if(index===stops.length-1) pause();
   }
   function adjustLabels(){
@@ -206,14 +236,49 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
         rect.bottom>overlap.top && rect.top<overlap.bottom)?'hidden':'visible';
     }
   }
+  const progressFill=$('.cinema-progress i',root);
+  function momentMs(){return (root.classList.contains('map-full')?7000:3000)/speed;}
+  function tick(now){
+    if(!timer)return;
+    const p=(elapsedBefore+now-startedAt)/momentMs();
+    progressFill.style.width=Math.min(p,1)*100+'%';
+    if(p>=1){
+      elapsedBefore=0; startedAt=now;
+      onSelect(current+1);
+      if(!timer)return;
+    }
+    raf=requestAnimationFrame(tick);
+  }
   function pause(){
     if(!timer)return;
-    clearInterval(timer);
+    elapsedBefore+=performance.now()-startedAt;
+    cancelAnimationFrame(raf); raf=null;
     timer=null;
+    kenBurns?.pause();
     play.innerHTML=icon('play');
     play.title=play.ariaLabel=tr('Putar linimasa','Play timeline');
     root.classList.remove('playing');
+    wakeHud();
   }
+  function startPlayback(){
+    play.innerHTML=icon('pause');
+    play.title=play.ariaLabel=tr('Jeda','Pause');
+    root.classList.add('playing');
+    timer=true; startedAt=performance.now(); elapsedBefore=0;
+    progressFill.style.width='0%';
+    kenBurns?.play();
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(tick);
+    wakeHud();
+  }
+  function wakeHud(){
+    root.classList.remove('hud-hidden');
+    clearTimeout(hudTimer);
+    if(timer && root.classList.contains('map-full'))
+      hudTimer=setTimeout(()=>root.classList.add('hud-hidden'),3000);
+  }
+  root.addEventListener('pointermove',wakeHud);
+  root.addEventListener('pointerdown',wakeHud);
   function seek(i){
     pause();
     onSelect(i);
@@ -261,10 +326,13 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   play.onclick=()=>{
     if(timer)return pause();
     if(current===stops.length-1)onSelect(0);
-    play.innerHTML=icon('pause');
-    play.title=play.ariaLabel=tr('Jeda','Pause');
-    root.classList.add('playing');
-    timer=setInterval(()=>onSelect(current+1),3000);
+    startPlayback();
+  };
+  const speedBtn=$('[data-action=speed]',root);
+  speedBtn.onclick=()=>{
+    speed=speed===1?1.5:speed===1.5?2:1;
+    speedBtn.textContent=speed+'×';
+    if(timer){elapsedBefore=0;startedAt=performance.now();progressFill.style.width='0%';}
   };
   let frame;
   range.oninput=()=>{
@@ -277,18 +345,47 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   const full=$('[data-action=full]',root);
   full.setAttribute('aria-expanded','false');
   let fullHome=null;
-  function setFull(on){
+  async function setFull(on){
+    if(on===root.classList.contains('map-full'))return;
     if(on&&!fullHome){fullHome=document.createComment('map-home');root.after(fullHome);document.body.append(root);}
-    if(!on&&fullHome){fullHome.after(root);fullHome.remove();fullHome=null;}
     root.classList.toggle('map-full',on);
+    root.classList.remove('rotate-dismissed','hud-hidden');
     document.documentElement.style.overflow=on?'hidden':'';
+    document.body.style.overflow=on?'hidden':'';
     full.innerHTML=icon(on?'shrink':'expand');
     full.title=full.ariaLabel=on?tr('Kecilkan','Minimize'):tr('Layar penuh','Full view');
     full.setAttribute('aria-expanded',String(on));
-    if(on)full.focus({preventScroll:true});
+    if(on){
+      // Native fullscreen where supported; the fixed CSS overlay above is
+      // the rock-solid fallback (iOS Safari blocks element fullscreen).
+      try{await root.requestFullscreen?.();}catch(e){}
+      try{await screen.orientation?.lock?.('landscape');}catch(e){}
+      full.focus({preventScroll:true});
+    }else{
+      try{screen.orientation?.unlock?.();}catch(e){}
+      if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){}}
+      kenBurns?.cancel(); kenBurns=null;
+      if(fullHome){fullHome.after(root);fullHome.remove();fullHome=null;}
+      center(false);
+    }
+    if(timer){elapsedBefore=0;startedAt=performance.now();}
+    wakeHud();
   }
   full.onclick=()=>setFull(!root.classList.contains('map-full'));
+  $('[data-action=exit]',root).onclick=()=>setFull(false);
+  $('[data-action=portrait]',root).onclick=()=>root.classList.add('rotate-dismissed');
+  document.addEventListener('fullscreenchange',()=>{
+    if(!document.fullscreenElement && root.classList.contains('map-full') && root.dataset.nativeFs) setFull(false);
+    root.dataset.nativeFs=document.fullscreenElement?'1':'';
+  });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
+  // Music toggle lives inline in the deck (beside reset / Full View) so the
+  // floating button never covers the scrubber or the 2026 label.
+  const musicAside=document.querySelector('.experience-controls');
+  if(musicAside && !musicAside.dataset.inDeck){
+    musicAside.dataset.inDeck='1';
+    $('.deck-music',root).append(musicAside);
+  }
   const fit=$('[data-action=fit]',root);
   function scale(next,point){
     cancelFlight();
