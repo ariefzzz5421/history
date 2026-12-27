@@ -1,10 +1,14 @@
 'use strict';
 
-const ID = (() => {
-  try { return localStorage.getItem('history.lang') !== 'en'; } catch { return true; }
+const LANG = (() => {
+  try {
+    const saved = localStorage.getItem('history.lang');
+    return ['id','en','zh','ja','ko','es','fr','de','pt','ar'].includes(saved) ? saved : 'id';
+  } catch { return 'id'; }
 })();
+const ID = LANG === 'id';
 const tr = (id, en) => ID ? id : en;
-document.documentElement.lang = tr('id','en');
+document.documentElement.lang = LANG;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const escapeText = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const exactTitles = {

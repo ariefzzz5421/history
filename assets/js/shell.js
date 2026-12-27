@@ -128,6 +128,33 @@ function icon(key){
   return `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.55"><path d="${icons[key]}"/></svg>`;
 }
 
+
+const LANGS=[
+  {code:'id',flag:'id',name:'Bahasa Indonesia'},
+  {code:'en',flag:'gb',name:'English'},
+  {code:'zh',flag:'cn',name:'中文'},
+  {code:'ja',flag:'jp',name:'日本語'},
+  {code:'ko',flag:'kr',name:'한국어'},
+  {code:'es',flag:'es',name:'Español'},
+  {code:'fr',flag:'fr',name:'Français'},
+  {code:'de',flag:'de',name:'Deutsch'},
+  {code:'pt',flag:'br',name:'Português'},
+  {code:'ar',flag:'sa',name:'العربية'}
+];
+const UI={
+  id:{choose:'Pilih bahasa',theme:'Tema',dark:'Gelap',light:'Terang',cancel:'Batal',change:'Ganti',confirm:n=>`Ganti bahasa ke ${n}?`,nav:['Peta historis','Mesin Waktu','Kekuatan Dominan','Linimasa','Revolusi Industri','Populasi Dunia','Tokoh','Kuis','Agama & Bangsa','Negara Dunia']},
+  en:{choose:'Choose language',theme:'Theme',dark:'Dark',light:'Light',cancel:'Cancel',change:'Change',confirm:n=>`Change language to ${n}?`,nav:['Historical map','Time Machine','Dominant Powers','Timeline','Industrial revolutions','World population','Figures','Quiz','Faith & Peoples','World Countries']},
+  zh:{choose:'选择语言',theme:'主题',dark:'深色',light:'浅色',cancel:'取消',change:'切换',confirm:n=>`切换语言为 ${n}？`,nav:['历史地图','时光机','主导力量','时间线','工业革命','世界人口','历史人物','测验','信仰与民族','世界国家']},
+  ja:{choose:'言語を選択',theme:'テーマ',dark:'ダーク',light:'ライト',cancel:'キャンセル',change:'変更',confirm:n=>`${n}に言語を変更しますか？`,nav:['歴史地図','タイムマシン','支配勢力','年表','産業革命','世界人口','人物','クイズ','信仰と民族','世界の国々']},
+  ko:{choose:'언어 선택',theme:'테마',dark:'다크',light:'라이트',cancel:'취소',change:'변경',confirm:n=>`언어를 ${n}(으)로 변경할까요?`,nav:['역사 지도','타임머신','지배 세력','연표','산업혁명','세계 인구','인물','퀴즈','신앙과 민족','세계 국가']},
+  es:{choose:'Elegir idioma',theme:'Tema',dark:'Oscuro',light:'Claro',cancel:'Cancelar',change:'Cambiar',confirm:n=>`¿Cambiar el idioma a ${n}?`,nav:['Mapa histórico','Máquina del tiempo','Potencias dominantes','Cronología','Revoluciones industriales','Población mundial','Figuras','Cuestionario','Fe y pueblos','Países del mundo']},
+  fr:{choose:'Choisir la langue',theme:'Thème',dark:'Sombre',light:'Clair',cancel:'Annuler',change:'Changer',confirm:n=>`Changer la langue en ${n} ?`,nav:['Carte historique','Machine à remonter le temps','Puissances dominantes','Chronologie','Révolutions industrielles','Population mondiale','Figures','Quiz','Foi et peuples','Pays du monde']},
+  de:{choose:'Sprache wählen',theme:'Design',dark:'Dunkel',light:'Hell',cancel:'Abbrechen',change:'Wechseln',confirm:n=>`Sprache zu ${n} wechseln?`,nav:['Historische Karte','Zeitmaschine','Dominante Mächte','Zeitleiste','Industrielle Revolutionen','Weltbevölkerung','Persönlichkeiten','Quiz','Glaube & Völker','Länder der Welt']},
+  pt:{choose:'Escolher idioma',theme:'Tema',dark:'Escuro',light:'Claro',cancel:'Cancelar',change:'Mudar',confirm:n=>`Mudar o idioma para ${n}?`,nav:['Mapa histórico','Máquina do tempo','Potências dominantes','Linha do tempo','Revoluções industriais','População mundial','Figuras','Quiz','Fé e povos','Países do mundo']},
+  ar:{choose:'اختر اللغة',theme:'المظهر',dark:'داكن',light:'فاتح',cancel:'إلغاء',change:'تغيير',confirm:n=>`تغيير اللغة إلى ${n}؟`,nav:['الخريطة التاريخية','آلة الزمن','القوى المهيمنة','الخط الزمني','الثورات الصناعية','سكان العالم','الشخصيات','الاختبار','الإيمان والشعوب','دول العالم']}
+};
+const ui=UI[document.documentElement.lang]||UI.id;
+
 (function navigation(){
   const menu=$('#menu'), home=!!$('#hero');
   const panel=document.createElement('dialog');
@@ -147,21 +174,25 @@ function icon(key){
     <a class="route" href="/agama/" data-id="Agama &amp; Bangsa">Faith &amp; Peoples</a>
     <a class="route" href="/negara/" data-id="Negara Dunia">World Countries</a>
     </div>
+    <div class="theme-block">
+      <h3>${ui.theme}</h3>
+      <div class="theme-options"></div>
+    </div>
     <div class="lang-block">
-      <h3>${tr('Pilih bahasa','Choose language')}</h3>
+      <h3>${ui.choose}</h3>
       <div class="languages"></div>
     </div>
   </div>`;
   document.body.append(panel);
   menu.innerHTML=icon('menu');
   const links=$$('a',panel);
-  for(const a of links){
+  links.forEach((a,i)=>{
     const id=a.pathname.split("/")[1];
-    const label=ID?a.dataset.id:a.textContent;
+    const label=ui.nav[i]||a.textContent;
     a.removeAttribute('data-id');
     a.innerHTML=icon(id||'agama')+'<span>'+label+'</span>';
     if(!home && a.pathname===location.pathname) a.setAttribute('aria-current','page');
-  }
+  });
   menu.onclick=()=>{
     if(home){
       const section=$$('main>section').find(s=>s.getBoundingClientRect().bottom>100 && s.getBoundingClientRect().top<=100);
@@ -180,40 +211,37 @@ function icon(key){
   panel.onclose=()=>menu.setAttribute('aria-expanded','false');
 })();
 $$('[data-id]').forEach(el=>{ if (ID) el.textContent=el.dataset.id; });
-const LANGS=[
-  {code:'id',flag:'id',name:'Bahasa<br>Indonesia'},
-  {code:'en',flag:'gb',name:'English'}
-];
 $('.languages').innerHTML=LANGS.map(({code,flag,name})=>
-  `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="34" height="26"><span>${name}</span></button>`
+  `<button type="button" lang="${code}" aria-pressed="${code===document.documentElement.lang}"><img src="/assets/flags/${flag}.svg" alt="" width="28" height="21"><span>${name}</span></button>`
 ).join('');
 
 /* ------------------------------------------------------------------
-   Light / dark theme — pill in the nav, Circle Reveal on switch.
+   Light / dark theme — two options in the sidebar, Circle Reveal on switch.
    The pre-paint script in each page head sets data-theme before CSS
    paints, so a saved light theme never flashes dark first.
    ------------------------------------------------------------------ */
 (function theme(){
-  const btn=document.createElement('button');
-  btn.id='themeToggle'; btn.type='button';
-  const moon='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>';
-  const sun='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
+  const moon='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5Z"/></svg>';
+  const sun='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>';
+  const box=$('.theme-options');
+  box.innerHTML=
+    `<button type="button" data-theme-choice="dark">${moon}<span>${ui.dark}</span></button>`+
+    `<button type="button" data-theme-choice="light">${sun}<span>${ui.light}</span></button>`;
   const isLight=()=>document.documentElement.dataset.theme==='light';
   function render(){
-    const light=isLight();
-    btn.innerHTML=(light?sun:moon)+'<span>'+(light?tr('TERANG','LIGHT'):tr('GELAP','DARK'))+'</span>';
-    btn.setAttribute('aria-pressed',light);
-    btn.setAttribute('aria-label',light?tr('Ganti ke tema gelap','Switch to dark theme'):tr('Ganti ke tema terang','Switch to light theme'));
+    for(const b of box.children) b.setAttribute('aria-pressed',String((b.dataset.themeChoice==='light')===isLight()));
     const meta=document.querySelector('meta[name="theme-color"]');
-    if(meta) meta.content=light?'#F4EEE1':'#0B0B0D';
+    if(meta) meta.content=isLight()?'#F4EEE1':'#0B0B0D';
   }
   function apply(next){
     document.documentElement.dataset.theme=next;
     try{ localStorage.setItem('history.theme',next); }catch{}
     render();
   }
-  btn.onclick=()=>{
-    const next=isLight()?'dark':'light';
+  box.onclick=e=>{
+    const btn=e.target.closest('button'); if(!btn) return;
+    const next=btn.dataset.themeChoice;
+    if((next==='light')===isLight()) return;
     const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
     if(!document.startViewTransition || reduce){ apply(next); return; }
     const r=btn.getBoundingClientRect();
@@ -228,7 +256,6 @@ $('.languages').innerHTML=LANGS.map(({code,flag,name})=>
     }).catch(()=>{});
   };
   render();
-  $('#nav').insertBefore(btn,$('#menu'));
 })();
 // Transfer current controls once on a language switch in this tab.
 let saveProgress=()=>({});
@@ -239,15 +266,38 @@ const resume=(()=>{
     return value?.path===location.pathname ? value : {};
   } catch { return {}; }
 })();
+const langConfirm=document.createElement('dialog');
+langConfirm.id='langConfirm';
+langConfirm.innerHTML=`<div class="confirm-card">
+  <img alt="" width="44" height="33">
+  <h3></h3>
+  <div class="confirm-actions">
+    <button type="button" class="confirm-cancel"></button>
+    <button type="button" class="confirm-ok"></button>
+  </div>
+</div>`;
+document.body.append(langConfirm);
+let pendingLang=null;
 $('.languages').onclick=e=>{
   const code=e.target.closest('button')?.lang;
   if (!code || code===document.documentElement.lang) return;
+  const target=LANGS.find(l=>l.code===code), t=UI[code]||UI.en;
+  pendingLang=code;
+  langConfirm.querySelector('img').src=`/assets/flags/${target.flag}.svg`;
+  langConfirm.querySelector('h3').textContent=t.confirm(target.name);
+  langConfirm.querySelector('.confirm-cancel').textContent=t.cancel;
+  langConfirm.querySelector('.confirm-ok').textContent=t.change;
+  langConfirm.showModal();
+};
+langConfirm.onclick=e=>{
+  if(e.target===langConfirm || e.target.closest('.confirm-cancel')){ pendingLang=null; langConfirm.close(); return; }
+  if(!e.target.closest('.confirm-ok') || !pendingLang) return;
   try {
-    localStorage.setItem('history.lang',code);
+    localStorage.setItem('history.lang',pendingLang);
     sessionStorage.setItem('history.switch',JSON.stringify({path:location.pathname,...saveProgress()}));
     location.reload();
   }
-  catch { $('.languages').textContent=tr('Penyimpanan diblokir','Storage blocked'); }
+  catch { langConfirm.close(); $('.languages').textContent=tr('Penyimpanan diblokir','Storage blocked'); }
 };
 const sound=$('#sound');
 let audio;
