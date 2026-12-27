@@ -6,7 +6,7 @@
 <title>History — 12,000 Years of Us</title>
 <meta name="description" content="An animated journey from 10,000 BC to today: the empires that ruled the world, the people who changed it, and the flags they marched under.">
 <meta name="theme-color" content="#0B0B0D">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem('history.theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('history.theme')==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}try{if(sessionStorage.getItem('history.intro-seen')!=='1'&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('intro-pending')}catch(e){}</script>
 <meta property="og:title" content="History — 12,000 Years of Us">
 <meta property="og:description" content="Scrub through 12,000 years. See who ruled the world at any moment, under which banner, and who was alive to see it.">
 <meta property="og:type" content="website">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=f0844e2b2d">
+<link rel="stylesheet" href="/assets/css/style.css?v=75f52f91e5">
 <link rel="stylesheet" href="/assets/css/explore.css?v=51fe64aba2">
 <link rel="stylesheet" href="/assets/css/journey.css?v=6cd8519079">
 <link rel="stylesheet" href="/assets/css/relief.css?v=43312f2f6b">
@@ -265,7 +265,7 @@
 <button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/><path class="mute" d="M2 2l20 20"/></svg></button>
 <script src="/assets/js/archive.js?v=a0297a9514"></script>
 <script src="/assets/js/collection.js?v=7b53e06c62"></script>
-<script src="/assets/js/shell.js?v=47b6131a0d"></script>
+<script src="/assets/js/shell.js?v=4bdb0c4369"></script>
 <script src="/assets/js/relief.js?v=a7e7ce7cfb"></script>
 <script src="/assets/js/journey.js?v=627adf4faf"></script>
 <script src="/assets/js/home.js?v=c7fef4cf2f"></script>

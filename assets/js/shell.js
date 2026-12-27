@@ -324,3 +324,50 @@ sound.onclick=async()=>{
     sound.setAttribute('aria-pressed',audio.state==='running');
   } catch { sound.textContent=tr('Audio gagal','Audio error'); }
 };
+
+/* Hourglass intro: once per session, finishes by itself (no Skip/click/Escape).
+   Route loader is separate: shown only while navigating between pages. */
+(function hourglassIntroLoader() {
+  const HG = `<svg class="hg" viewBox="0 0 64 64" aria-hidden="true">
+    <circle class="ring" cx="32" cy="32" r="28" fill="none" stroke="#e6b450" stroke-width="2.2"/>
+    <path class="frame" d="M22 17h20M24 17c0 8 8 10 8 15s-8 7-8 15M40 17c0 8-8 10-8 15s8 7 8 15M22 47h20" fill="none" stroke="#e6b450" stroke-width="2.6" stroke-linecap="round"/>
+    <path class="sand" d="M26 21h12l-6 8z" fill="#e6b450"/>
+    <path class="sand" d="M26 43h12l-6-8z" fill="#c9992e" opacity=".65"/>
+  </svg>`;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try { seen = sessionStorage.getItem('history.intro-seen') === '1'; } catch {}
+  if (!seen && !reduced) {
+    const intro = document.createElement('div');
+    intro.id = 'historyIntro';
+    intro.setAttribute('aria-hidden', 'true');
+    intro.innerHTML = HG + '<div class="word">History</div>';
+    document.body.appendChild(intro);
+    const finish = () => {
+      try { sessionStorage.setItem('history.intro-seen', '1'); } catch {}
+      document.documentElement.classList.remove('intro-pending');
+      intro.classList.add('done');
+      setTimeout(() => intro.remove(), 500);
+    };
+    setTimeout(finish, 1550);
+    setTimeout(() => { if (intro.isConnected) finish(); }, 3200); // failsafe
+  } else {
+    document.documentElement.classList.remove('intro-pending');
+    try { sessionStorage.setItem('history.intro-seen', '1'); } catch {}
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]');
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname && url.hash) return;
+    if (a.target && a.target !== '_self') return;
+    if (document.getElementById('historyLoader')) return;
+    const loader = document.createElement('div');
+    loader.id = 'historyLoader';
+    loader.setAttribute('aria-hidden', 'true');
+    loader.innerHTML = HG;
+    document.body.appendChild(loader);
+    setTimeout(() => loader.remove(), 4000); // failsafe if navigation stalls
+  });
+  addEventListener('pageshow', () => document.getElementById('historyLoader')?.remove());
+})();

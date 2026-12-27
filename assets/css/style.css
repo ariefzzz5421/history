@@ -660,3 +660,21 @@ html[data-theme="light"] .gazette input,
 html[data-theme="light"] .gazette select{color-scheme:light;background:#fffaf0}
 html[data-theme="light"] .country{background:linear-gradient(135deg,#fffaf0,#f1e8d5 70%)}
 html[data-theme="light"] .country p{color:var(--ink-2)}
+
+/* Hourglass intro (session-gated, no Skip) + route loader (separate) */
+html.intro-pending body{overflow:hidden}
+#historyIntro,#historyLoader{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--bg,#0b0b0d);transition:opacity .45s cubic-bezier(.4,0,.2,1)}
+html[data-theme="light"] #historyIntro,html[data-theme="light"] #historyLoader{background:#f4eee1}
+#historyIntro.done,#historyLoader.done{opacity:0;pointer-events:none}
+#historyIntro .hg{width:118px;height:118px}
+#historyIntro .hg circle.ring{stroke-dasharray:176;stroke-dashoffset:176;animation:hg-draw .9s cubic-bezier(.65,0,.35,1) forwards}
+#historyIntro .hg path.frame{stroke-dasharray:120;stroke-dashoffset:120;animation:hg-draw .8s cubic-bezier(.65,0,.35,1) .25s forwards}
+#historyIntro .hg path.sand{opacity:0;animation:hg-sand .6s ease .75s forwards}
+#historyIntro .word{font-family:"Playfair Display",serif;font-size:34px;font-weight:700;letter-spacing:.04em;color:var(--gold,#e6b450);opacity:0;transform:translateY(14px);animation:hg-rise .55s cubic-bezier(.22,1,.36,1) .85s forwards}
+@keyframes hg-draw{to{stroke-dashoffset:0}}
+@keyframes hg-sand{to{opacity:1}}
+@keyframes hg-rise{to{opacity:1;transform:none}}
+#historyLoader{background:color-mix(in srgb,var(--bg,#0b0b0d) 88%,transparent)}
+#historyLoader .hg{width:64px;height:64px;animation:hg-flip 1.1s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes hg-flip{0%,35%{transform:rotate(0)}55%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#historyIntro .hg *,#historyIntro .word{animation:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}#historyLoader .hg{animation:none}}
