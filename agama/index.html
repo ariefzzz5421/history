@@ -14,10 +14,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=b2413def48">
+<link rel="stylesheet" href="/assets/css/style.css?v=905139ad68">
+<link rel="stylesheet" href="/assets/css/music.css?v=671342b85b">
 <link rel="stylesheet" href="/assets/css/journey.css?v=4ff252e04c">
 </head>
-<body>
+<body class="history-page">
 
 <div id="progress"></div>
 <canvas id="stars"></canvas>
@@ -31,10 +32,61 @@
   <div id="map"></div>
   <div id="parallel"></div>
 </main>
-<button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="23" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4m4-8v12m5-15v18m5-15v12m4-8v4"/><path class="mute" d="M2 2l20 20"/></svg></button>
+<aside class="experience-controls" aria-label="Musik instrumental">
+  <button class="experience-button music-toggle" type="button" data-music-toggle aria-expanded="false" aria-controls="music-panel" aria-label="Buka playlist musik">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="16" cy="16" r="3"></circle></svg>
+    <span class="music-pulse" aria-hidden="true"></span>
+  </button>
+  <div class="music-panel-backdrop" data-music-backdrop hidden></div>
+  <section class="music-panel" id="music-panel" data-music-panel hidden role="dialog" aria-modal="true" aria-label="Orchestra music player">
+    <div class="music-panel-head">
+      <button class="music-panel-back" type="button" data-music-close aria-label="Kembali dan tutup musik" title="Kembali"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></button>
+      <div class="music-panel-head-actions"><button class="music-panel-size" type="button" data-music-fullscreen aria-label="Perbesar Music ke fullscreen" aria-pressed="false" title="Fullscreen"><svg class="music-icon-expand" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"></path></svg><svg class="music-icon-shrink" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h5V3m13 5h-5V3M3 16h5v5m13-5h-5v5"></path></svg></button></div>
+    </div>
+    <div class="music-now-card">
+      <div class="music-vinyl-stage" aria-hidden="true"><div class="music-vinyl-aura"></div><div class="music-disc"><span></span></div></div>
+      <div class="music-now-copy"><span>Now playing</span><strong data-music-now>Waltz No. 2</strong><small>Orchestra</small></div>
+    </div>
+    <div class="music-timeline" aria-label="Durasi dan posisi lagu">
+      <input type="range" data-music-seek min="0" max="0" value="0" step="0.1" aria-label="Geser posisi lagu" disabled>
+      <span data-music-current>0:00</span>
+      <span data-music-duration>0:00</span>
+    </div>
+    <div class="music-dashboard-footer">
+      <button class="music-shuffle" type="button" data-music-shuffle aria-label="Aktifkan shuffle" aria-pressed="false" title="Shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3c5 0 5 10 10 10h5M18 14l3 3-3 3M3 17h3c2 0 3-2 4-4M14 7h7M18 4l3 3-3 3"></path></svg></button>
+      <button class="music-control" type="button" data-music-prev aria-label="Lagu sebelumnya" title="Lagu sebelumnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 5 8 12l11 7Z"></path></svg></button>
+      <button class="music-stop" type="button" data-music-stop aria-label="Jeda musik">
+        <svg data-music-play-icon viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"></path></svg>
+        <svg data-music-pause-icon viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"></path></svg>
+      </button>
+      <button class="music-control" type="button" data-music-next aria-label="Lagu berikutnya" title="Lagu berikutnya"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 5l11 7-11 7Z"></path></svg></button>
+      <button class="music-control music-repeat" type="button" data-music-repeat aria-label="Mode ulang: mati" aria-pressed="false" title="Mode ulang: mati"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V8a2 2 0 0 1 2-2h16M7 22l-4-4 4-4M21 13v3a2 2 0 0 1-2 2H3"></path></svg><span data-music-repeat-mark></span></button>
+      <span class="visually-hidden" data-music-status aria-live="polite"></span>
+    </div>
+    <div class="music-list-head" id="music-playlist-heading">
+      <span>Playlist</span>
+      <span><strong data-music-count>24</strong> Tracks</span>
+      <span class="visually-hidden" data-music-mode>Putar normal</span>
+    </div>
+    <div class="music-tracks" data-music-track-list role="list" aria-label="Pilihan musik">
+      <button class="active" type="button" data-music-track="waltz-2"><span>01</span><strong>Waltz No. 2</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="forsaken-waltz"><span>02</span><strong>The Forsaken Waltz</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="enemies-to-lovers"><span>03</span><strong>Enemies to Lovers</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="town-ocean-view"><span>04</span><strong>A Town with an Ocean View</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="nostalgia"><span>05</span><strong>Nostalgia</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="succession"><span>06</span><strong>Succession</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="melting-waltz"><span>07</span><strong>Melting Waltz</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="remember-vito-andolini"><span>08</span><strong>Remember Vito Andolini</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="to-vals-to-gamou"><span>09</span><strong>To Vals To Gamou</strong><small aria-hidden="true"></small></button>
+      <button type="button" data-music-track="when-dream-come-true"><span>10</span><strong>When Dream Come True</strong><small aria-hidden="true"></small></button>
+    </div>
+    <audio data-music-audio preload="metadata" playsinline></audio>
+  </section>
+</aside>
 <script src="/assets/js/archive.js?v=f8cbc43b30"></script>
 <script src="/assets/js/collection.js?v=7b53e06c62"></script>
-<script src="/assets/js/shell.js?v=88dd6ed05e"></script>
+<script src="/assets/js/shell.js?v=bd9e36b3e5"></script>
+<script src="/assets/js/music.js?v=fd7768990b"></script>
 <script src="/assets/js/journey.js?v=9e1ace4e75"></script>
 <script src="/assets/js/faith.js?v=a6ab5840f3"></script>
 </body></html>

@@ -323,31 +323,6 @@ langConfirm.onclick=e=>{
   }
   catch { langConfirm.close(); $('.languages').textContent=tr('Penyimpanan diblokir','Storage blocked'); }
 };
-const sound=$('#sound');
-let audio;
-sound.title=tr('Audio latar','Ambient audio');
-sound.setAttribute('aria-label',sound.title);
-sound.onclick=async()=>{
-  try {
-    if (!audio) {
-      audio=new AudioContext();
-      for (const frequency of [110,164.81,220.3,329.63]) {
-        const tone=audio.createOscillator(), gain=audio.createGain();
-        const wave=audio.createOscillator(), amount=audio.createGain();
-        tone.frequency.value=frequency;
-        wave.frequency.value=frequency/2600;
-        gain.gain.value=.015;
-        amount.gain.value=.013;
-        wave.connect(amount).connect(gain.gain);
-        tone.connect(gain).connect(audio.destination);
-        wave.start(); tone.start();
-      }
-      await audio.resume();
-    } else if(audio.state==='running') await audio.suspend();
-    else await audio.resume();
-    sound.setAttribute('aria-pressed',audio.state==='running');
-  } catch { sound.textContent=tr('Audio gagal','Audio error'); }
-};
 
 /* Hourglass intro: once per session, finishes by itself (no Skip/click/Escape).
    Route loader is separate: shown only while navigating between pages. */
