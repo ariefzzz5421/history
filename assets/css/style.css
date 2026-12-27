@@ -291,6 +291,7 @@ input[type=range]::-moz-range-thumb{
 .ev h3{ font-family:var(--serif); font-size:clamp(1.15rem,2.4vw,1.55rem); margin:4px 0 7px; font-weight:600 }
 .ev h3 .ic{ margin-right:10px }
 .ev p{ color:var(--ink-2); max-width:70ch; font-size:.95rem }
+.ev .gallery{margin-top:16px;max-width:520px}
 
 .era-head{
   position:sticky; top:62px; z-index:20; margin:10px 0 26px -34px;

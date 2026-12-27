@@ -359,23 +359,25 @@ const TM = (function timeMachine() {
           <b style="color:${era.color}">${era.name}</b>
           <i>${fmtSpan(era.start, era.end)}</i>
           <small>${era.blurb}</small>
-        </div>${gallery(periods[ev.tag][0].split(' '),true)}`;
+        </div>`;
     }
     html += `<article class="ev reveal" data-event="${index}" role="button" tabindex="0" aria-haspopup="dialog">
         <div class="ev-year">${fmtYear(ev.y)}</div>
         <h3><span class="ic">${eventIcon(ev)}</span>${ev.t}</h3>
         <p>${ev.d}</p>
+        ${ev.items && ev.items.length ? gallery(ev.items) : ''}
       </article>`;
   });
   root.insertAdjacentHTML('beforeend', html);
 
   observeGallery(root);
   root.addEventListener('click',e=>{
+    if (e.target.closest('a')) return;
     const card=e.target.closest('[data-event]');
     if (!card) return;
     const ev=HISTORY.events[card.dataset.event];
-    const [items,,id,en]=periods[ev.tag];
-    const keys=[...new Set([...(ev.items || []),...items.split(' ')])].slice(0,3);
+    const [,,id,en]=periods[ev.tag];
+    const keys=ev.items || [];
     openArchive(ev.t,fmtYear(ev.y),tr(id,en),keys,ev.source,ev.d);
   });
 

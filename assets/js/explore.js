@@ -229,11 +229,11 @@ saveProgress = () => ({...saveHome(),...exploreState});
   const number=new Intl.NumberFormat(tr('id-ID','en-US'),{minimumFractionDigits:1,maximumFractionDigits:1});
   const value=n=>number.format(n/1e9);
   const ranges=[[1800,2100],[1800,2026],[2000,2100]];
-  root.innerHTML=`<div class="pop-odometer" aria-label="${tr('Populasi dunia saat ini','World population right now')}">
-    <div class="odo-label"><span class="live-pill"><span class="live-dot"></span>LIVE</span><span>${tr('Populasi dunia sekarang','World population now')}</span></div>
+  root.insertAdjacentHTML('beforebegin',`<div class="pop-odometer" aria-label="${tr('Populasi dunia saat ini','World population right now')}">
+    <div class="odo-label">${tr('Populasi dunia sekarang','World population now')}</div>
     <div class="odo-digits" id="odoDigits" aria-hidden="true"></div>
-    </div>
-  <div class="plot-top">
+    </div>`);
+  root.innerHTML=`<div class="plot-top">
     <div><span id="periodLabel"></span><div class="population-value"><strong id="popValue"></strong> ${tr('miliar jiwa','billion people')}</div>
     <small id="change"></small></div>
     <div class="range-options">${ranges.map(([a,b],i)=>`<button data-range="${i}">${i===0?tr('Semua','All'):a+'–'+b}</button>`).join('')}</div>

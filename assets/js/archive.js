@@ -171,12 +171,9 @@ drawer.onclose=()=>drawer.querySelectorAll('[data-photo]').forEach(box=>galleryI
 function openArchive(title,date,story,keys,key,notes='') {
   drawer.innerHTML=`<div class="sheet">
     <button class="modal-close" aria-label="${tr('Tutup','Close')}">×</button>
-    <p class="eyebrow">${tr('Suasana, Artefak & Sumber','Life, artifacts & sources')}</p>
     <small>${date}</small><h2 id="archiveTitle" class="title">${title}</h2>
     <p>${notes}</p><p class="atmosphere">${story}</p>${source(key)}
-    <h3 class="collection-title">${tr('Koleksi terkait','Related collection')}</h3>
-    <small>${tr('Perhatikan tanggal tiap benda. Koleksi juga mencakup pembanding dari masa lain.','Check each object’s date. The collection includes comparisons from other periods.')}</small>
-    ${gallery(keys)}</div>`;
+    ${keys && keys.length ? gallery(keys) : ''}</div>`;
   drawer.showModal();
   drawer.scrollTop=0;
   observeGallery(drawer);
