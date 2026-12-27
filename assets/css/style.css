@@ -579,7 +579,12 @@ body:has(dialog[open]){overflow:hidden}
 .drawer-music .experience-button:hover{border-color:#e5bf7780;transform:none}
 .drawer-music .experience-button svg{width:17px;height:17px;flex:none}
 .drawer-music .music-pulse{position:static;flex:none}
-.drawer-music .music-panel{position:fixed;z-index:5;top:max(70px,calc(env(safe-area-inset-top) + 58px));right:12px;bottom:max(12px,env(safe-area-inset-bottom));left:auto;width:min(410px,calc(100vw - 24px));max-height:none}
+/* Music popup is portaled to <body> (see shell.js): full, unclipped, above
+   the page; tokens re-mapped here since it no longer inherits the aside's. */
+body>.music-panel{--accent:var(--gold);--bg2:var(--bg-2);--border:var(--line);--fg:var(--ink);--fg-dim:var(--ink-3);--fg-mid:var(--ink-2);--font-sans:var(--sans);--font-serif:var(--serif);position:fixed;z-index:2501}
+body>.music-panel-backdrop{z-index:2500}
+@media(max-width:720px){body>.music-panel:not(.is-fullscreen){inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px;width:auto;height:min(680px,calc(100dvh - 24px))}}
+@media(min-width:721px){body>.music-panel:not(.is-fullscreen){inset:auto 16px 16px auto;width:min(440px,calc(100vw - 32px));height:min(680px,calc(100dvh - 32px))}}
 .theme-toggle,.lang-current{
   display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;
   min-height:42px;padding:8px 14px;border-radius:12px;text-align:center;

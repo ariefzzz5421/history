@@ -84,7 +84,6 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
         <button class="beacon" type="button"></button>
       </div>
     </div>
-    <div class="magnify">${button('plus',tr('Perbesar','Zoom in'))}<button type="button" data-action="fit" title="${tr('Zoom awal','Reset zoom')}">1×</button>${button('minus',tr('Perkecil','Zoom out'))}</div>
     <svg class="north" viewBox="0 0 60 74" aria-hidden="true"><text x="30" y="12" text-anchor="middle">${tr('U','N')}</text>
       <circle cx="30" cy="43" r="21"/><circle cx="30" cy="43" r="18" stroke-dasharray="1 4"/>
       <path d="M30 16 35 38 56 43 35 48 30 70 25 48 4 43 25 38Z"/><path fill="currentColor" d="M30 16V43L25 38ZM56 43H30L35 38ZM30 70V43L35 48ZM4 43H30L25 48Z"/></svg>
@@ -397,31 +396,63 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     root.dataset.nativeFs=document.fullscreenElement?'1':'';
   });
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
-  const fit=$('[data-action=fit]',root);
   function scale(next,point){
     cancelFlight();
     const ratio=clamp(next,1,4)/zoom;
     zoom=clamp(next,1,4);
-    fit.textContent=zoom+'×';
     sheet.style.setProperty('--zoom',zoom);
-    $('[data-action=minus]',root).disabled=zoom===1;
-    $('[data-action=plus]',root).disabled=zoom===4;
     if(point){
       view.scrollLeft=(view.scrollLeft+point[0])*ratio-point[0];
       view.scrollTop=(view.scrollTop+point[1])*ratio-point[1];
     }else center(false);
     adjustLabels();
   }
-  $('[data-action=plus]',root).onclick=()=>scale(zoom+.5);
-  $('[data-action=minus]',root).onclick=()=>scale(zoom-.5);
-  fit.onclick=()=>scale(1);
   view.onkeydown=e=>{
     if(!['+','=','-','0'].includes(e.key)||e.ctrlKey||e.metaKey)return;
     e.preventDefault();
     scale(e.key==='0'?1:zoom+(e.key==='-'?-.5:.5));
   };
-  /* Block iOS Safari pinch gesture zoom on the map */
+  /* No zoom buttons: pinch directly on the map (two fingers), one finger
+     or mouse drag pans. iOS page-zoom gestures are blocked so the pinch
+     drives the map zoom instead. */
   view.addEventListener('gesturestart',e=>e.preventDefault());
+  view.addEventListener('gesturechange',e=>e.preventDefault());
+  const pointers=new Map(); let pinchStart=null, panStart=null;
+  view.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button'))return;
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    try{view.setPointerCapture?.(e.pointerId);}catch{}
+    if(pointers.size===2){
+      const [a,b]=[...pointers.values()];
+      pinchStart={dist:Math.hypot(a[0]-b[0],a[1]-b[1])||1,zoom};
+      sheet.style.transition='none';
+      panStart=null;
+    }else if(pointers.size===1){
+      panStart={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop,moved:false};
+    }
+  });
+  view.addEventListener('pointermove',e=>{
+    if(!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pointers.size===2&&pinchStart){
+      const [a,b]=[...pointers.values()];
+      const r=view.getBoundingClientRect();
+      const mid=[(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top];
+      scale(pinchStart.zoom*Math.hypot(a[0]-b[0],a[1]-b[1])/pinchStart.dist,mid);
+    }else if(pointers.size===1&&panStart){
+      const dx=e.clientX-panStart.x, dy=e.clientY-panStart.y;
+      if(Math.abs(dx)+Math.abs(dy)>3)panStart.moved=true;
+      if(panStart.moved){view.scrollLeft=panStart.left-dx;view.scrollTop=panStart.top-dy;}
+    }
+  });
+  const endPointer=e=>{
+    pointers.delete(e.pointerId);
+    if(pointers.size<2){pinchStart=null;sheet.style.transition='';}
+    if(pointers.size===1){const [p]=[...pointers.values()];panStart={x:p[0],y:p[1],left:view.scrollLeft,top:view.scrollTop,moved:true};}
+    else if(pointers.size===0)panStart=null;
+  };
+  view.addEventListener('pointerup',endPointer);
+  view.addEventListener('pointercancel',endPointer);
   view.ondblclick=e=>{
     if(e.target.closest('button'))return;
     const r=view.getBoundingClientRect();
@@ -429,12 +460,13 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   };
   let wheelTime=-Infinity;
   view.addEventListener('wheel',e=>{
-    if(!e.shiftKey||e.ctrlKey||!e.deltaY)return;
+    /* Trackpad pinch arrives as ctrl+wheel; shift+wheel kept too. */
+    if((!e.shiftKey&&!e.ctrlKey)||!e.deltaY)return;
     e.preventDefault();
-    if(e.timeStamp-wheelTime<110)return;
+    if(e.timeStamp-wheelTime<50)return;
     wheelTime=e.timeStamp;
     const r=view.getBoundingClientRect();
-    scale(zoom-Math.sign(e.deltaY)*.5,[e.clientX-r.left,e.clientY-r.top]);
+    scale(zoom*(e.ctrlKey?Math.exp(-e.deltaY*.01):1-Math.sign(e.deltaY)*.125),[e.clientX-r.left,e.clientY-r.top]);
   },{passive:false});
   scale(1);
   let viewWidth;

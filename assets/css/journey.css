@@ -304,9 +304,10 @@ body .experience-controls{display:none}
 .map-full .topography img{filter:contrast(2.05) brightness(.62)}
 .map-full .world .territories img{opacity:.8}
 
-/* No pinch zoom on the map itself: one-finger pan only */
-.atlas-viewport{touch-action:pan-x pan-y}
-.map-full .atlas-viewport{touch-action:pan-x pan-y}
+/* Pinch directly on the map: pointer events own pan + pinch zoom */
+.atlas-viewport{touch-action:none}
+.map-full .atlas-viewport{touch-action:none}
+.magnify{display:none!important}
 
 /* ===== Full View: more full, X hides with HUD, exact year, clean icons ===== */
 /* Exact year of the moment, centered under its title in the dock */

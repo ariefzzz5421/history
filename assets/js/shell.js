@@ -192,6 +192,21 @@ const ui=UI[document.documentElement.lang]||UI.id;
       btn.append(label);
     }
     $('.drawer-music',panel).append(musicAside);
+    /* Portal the popup out of the modal drawer: inside the dialog it was
+       clipped by the drawer and clicking anything else closed the drawer
+       while the panel stayed open-but-invisible (stuck). As a body child it
+       floats over the page; opening Musik closes the drawer, and clicking
+       anywhere outside the popup closes it cleanly. */
+    const musicPanel=musicAside.querySelector('.music-panel');
+    const musicBackdrop=musicAside.querySelector('.music-panel-backdrop');
+    if(musicBackdrop) document.body.append(musicBackdrop);
+    if(musicPanel) document.body.append(musicPanel);
+    if(btn) btn.addEventListener('click',()=>{ if(panel.open) panel.close(); });
+    document.addEventListener('click',e=>{
+      if(!musicPanel || musicPanel.hidden) return;
+      if(e.target.closest('.music-panel,[data-music-toggle]')) return;
+      musicPanel.querySelector('[data-music-close]')?.click();
+    });
   }
   menu.innerHTML=icon('menu');
   const links=$$('a',panel);
