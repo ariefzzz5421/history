@@ -35,9 +35,10 @@ function render(start=0){
   out.insertAdjacentHTML('beforeend',rows.slice(start,limit).map(c=>`
     <article class="country">
       <div class="country-head"><img loading="lazy" decoding="async" width="56" height="42" alt="" src="/assets/flags/${c.code.toLowerCase()}.svg">
-      <div><h2>${escapeText(c.name)}</h2><small>${regions[c.region]} · ${c.code}</small></div></div>
+      <div><h2><a class="country-link" href="/negara/${c.code.toLowerCase()}/">${escapeText(c.name)}</a></h2><small>${regions[c.region]} · ${c.code}</small></div></div>
       <div class="country-year"><strong>${c.year}</strong>${eventsByType[c.type]}</div>
       <p>${escapeText(c.story)}</p>
+      <a class="country-open" href="/negara/${c.code.toLowerCase()}/">${tr('Ringkasan berdiri','Founded summary')} →</a>
       ${external(article(c.title.replaceAll(' ','_')).url,tr('Sumber','Source')+' · Wikipedia')}</article>`).join(''));
   more.hidden=rows.length<=limit;
 }
@@ -47,4 +48,32 @@ $('#clear').onclick=()=>{search.value=region.value='';order.value='az';resetList
 more.onclick=()=>{limit+=24;render(limit-24);};
 $('#notes').innerHTML=tr('Cakupan mengikuti 193 anggota PBB serta dua negara pengamat, Takhta Suci dan Palestina. Tahun yang ditampilkan tidak selalu menandai awal peradaban atau pengakuan internasional.','Includes 193 UN members and two observer states, the Holy See and Palestine. A milestone need not mark the origins of a civilization or international recognition.')+
   ' <a href="https://www.un.org/en/about-us/member-states">UN</a> · <a href="https://www.un.org/en/about-us/non-member-states">'+tr('Pengamat','Observers')+'</a> · <a href="https://thefactbook.org/fields/independence/2024">World Factbook</a> · <a href="/assets/flags/LICENSE">flag-icons · MIT</a>';
-render();
+
+// Country endpoint: /negara/<code>/ — founded summary for one country.
+const detailCode=(location.pathname.match(/^\/negara\/([a-z]{2})\/?$/)||[])[1];
+if(detailCode){
+  const c=countries.find(x=>x.code===detailCode.toUpperCase());
+  document.querySelector('.gazette').hidden=true;
+  document.querySelector('.country-meta').hidden=true;
+  more.hidden=true;
+  if(c){
+    document.title=c.name+' · '+c.year+' · History';
+    document.querySelector('h1').textContent=c.name;
+    document.querySelector('.eyebrow').textContent=regions[c.region]+' · '+c.code;
+    document.querySelector('.lede').textContent=tr('Ringkasan berdiri','Founded summary');
+    out.classList.add('country-detail-wrap');
+    out.innerHTML=`
+    <article class="country country-detail">
+      <div class="country-head"><img width="84" height="63" alt="" src="/assets/flags/${c.code.toLowerCase()}.svg">
+      <div><h2>${escapeText(c.name)}</h2><small>${regions[c.region]} · ${c.code}</small></div></div>
+      <div class="country-year"><strong>${c.year}</strong>${eventsByType[c.type]}</div>
+      <p>${escapeText(c.story)}</p>
+      <p class="country-note">${tr('Tahun di atas adalah tonggak pembentukan negara modern yang dipilih untuk kartu ini; belum tentu menandai awal peradaban atau pengakuan internasional.','The year above is the modern-state milestone chosen for this card; it need not mark the origins of a civilization or international recognition.')}</p>
+      ${external(article(c.title.replaceAll(' ','_')).url,tr('Sumber','Source')+' · Wikipedia')}
+      <a class="country-open" href="/negara/">← ${tr('Semua negara','All countries')}</a>
+    </article>`;
+  }else{
+    document.querySelector('h1').textContent=tr('Negara tidak ditemukan','Country not found');
+    out.innerHTML='<p>'+tr('Kode negara tidak ada di daftar 195 negara.','That country code is not in the list of 195 countries.')+' <a class="country-open" href="/negara/">← '+tr('Semua negara','All countries')+'</a></p>';
+  }
+}else render();

@@ -94,10 +94,6 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   </div>
   <div class="map-key">
     <label><input type="checkbox" class="all-pins"> ${tr('Semua titik waktu','All time markers')}</label>
-    <span>${tr('Perkiraan wilayah politik dan budaya','Approximate political and cultural regions')} ·
-      <a href="https://github.com/aourednik/historical-basemaps" target="_blank" rel="noopener noreferrer">A. Ourednik</a>
-      <a href="/assets/maps/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a> · Natural Earth</span>
-    ${regional?'':'<span>'+tr('Busur menunjukkan hubungan tematik, bukan jalur perjalanan pasti.','Arcs show thematic connections, not exact itineraries.')+' · <a href="https://openmoji.org/">OpenMoji</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></span>'}
   </div>`;
   const showLayer=snapshotLayer(root);
   const view=$('.atlas-viewport',root), sheet=$('.atlas-sheet',root), sites=$('.sites',root);

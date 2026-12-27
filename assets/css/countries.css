@@ -17,3 +17,11 @@
 #notes{margin-top:40px;text-align:left;border-top:1px solid var(--line);padding:20px 0 40px}
 #notes a{color:var(--gold-2)}
 @media(min-width:760px){.gazette{grid-template-columns:2fr 1fr 1fr}.gazette label:first-child{grid-column:auto}}
+.country-link{color:inherit;text-decoration:none}
+.country-link:hover{color:var(--gold-2)}
+.country-open{color:var(--gold-2);font:600 .85rem var(--sans);text-decoration:none}
+.country-detail-wrap{grid-template-columns:minmax(0,720px)!important}
+.country-detail .country-year strong{font-size:clamp(2.6rem,10vw,4rem)}
+.country-detail p{font-size:1rem}
+.country-note{color:var(--ink-2)!important;font-size:.85rem!important}
+[hidden]{display:none!important}

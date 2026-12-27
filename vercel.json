@@ -34,6 +34,10 @@
     {
       "source": "/quiz/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/negara/:code/",
+      "destination": "/negara/index.html"
     }
   ]
 }
