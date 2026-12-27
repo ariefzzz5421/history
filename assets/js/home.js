@@ -1,11 +1,46 @@
 'use strict';
+/* Industrial waves: exact crucial image + key figures per wave.
+   Photos/portraits load live from Wikipedia (wikiSummary), never invented. */
 const waves = [
-  ['I','~1760','Uap & mekanisasi','Steam & mechanisation','Mesin uap menggerakkan alat tenun dan pompa tambang.','Steam engines powered looms and mine pumps.'],
-  ['II','~1870','Listrik & baja','Electricity & steel','Motor listrik dan lini perakitan mempercepat produksi massal.','Electric motors and assembly lines accelerated mass production.'],
-  ['III','~1970','Elektronika','Electronics','Chip dan komputer memandu robot di lantai pabrik.','Chips and computers guided robots on factory floors.'],
-  ['IV','~2010','Sistem terhubung','Connected systems','Sensor dan AI mendeteksi kerusakan mesin sebelum produksi terhenti.','Sensors and AI flag faults before production stops.']
+  ['I','~1760','Uap & mekanisasi','Steam & mechanisation','Mesin uap menggerakkan alat tenun dan pompa tambang.','Steam engines powered looms and mine pumps.',
+   'Watt_steam_engine','Mesin uap Watt','Watt steam engine',
+   [['James Watt','James_Watt','1736–1819','Mesin uap efisien','Efficient steam engine'],
+    ['Richard Arkwright','Richard_Arkwright','1732–1792','Pabrik tenun modern','Modern textile mill'],
+    ['George Stephenson','George_Stephenson','1781–1848','Lokomotif uap','Steam locomotive']]],
+  ['II','~1870','Listrik & baja','Electricity & steel','Motor listrik dan lini perakitan mempercepat produksi massal.','Electric motors and assembly lines accelerated mass production.',
+   'Bessemer_process','Konverter Bessemer — baja massal','Bessemer converter — mass steel',
+   [['Thomas Edison','Thomas_Edison','1847–1931','Lampu & jaringan listrik','Light & power grid'],
+    ['Nikola Tesla','Nikola_Tesla','1856–1943','Arus bolak-balik','Alternating current'],
+    ['Henry Ford','Henry_Ford','1863–1947','Lini perakitan bergerak','Moving assembly line']]],
+  ['III','~1970','Elektronika','Electronics','Chip dan komputer memandu robot di lantai pabrik.','Chips and computers guided robots on factory floors.',
+   'Intel_4004','Intel 4004 — mikroprosesor pertama','Intel 4004 — first microprocessor',
+   [['Jack Kilby','Jack_Kilby','1923–2005','Sirkuit terpadu','Integrated circuit'],
+    ['Robert Noyce','Robert_Noyce','1927–1990','Sirkuit terpadu & Intel','Integrated circuit & Intel'],
+    ['Gordon Moore','Gordon_Moore','1929–2023','Hukum Moore','Moore’s law']]],
+  ['IV','~2010','Sistem terhubung','Connected systems','Sensor dan AI mendeteksi kerusakan mesin sebelum produksi terhenti.','Sensors and AI flag faults before production stops.',
+   'Industrial_robot','Robot industri di pengecoran','Industrial robot in a foundry',
+   [['Tim Berners-Lee','Tim_Berners-Lee','1955–','World Wide Web','World Wide Web'],
+    ['Geoffrey Hinton','Geoffrey_Hinton','1947–','Pembelajaran mendalam','Deep learning'],
+    ['Jensen Huang','Jensen_Huang','1963–','GPU untuk AI','GPUs for AI']]]
 ];
-$('#waves').innerHTML=waves.map(([n,date,id,en,a,b])=>`<article><small>${n} · ${date}</small><h3>${tr(id,en)}</h3><p>${tr(a,b)}</p></article>`).join('');
+$('#waves').innerHTML=waves.map(([n,date,id,en,a,b,img,capId,capEn,figs])=>`<article>
+  <figure class="wave-photo photo loading"><img alt="${escapeText(tr(capId,capEn))}" loading="lazy"><figcaption class="wave-cap">${tr(capId,capEn)}<span class="wave-credit"></span></figcaption></figure>
+  <div class="wave-body"><small>${n} · ${date}</small><h3>${tr(id,en)}</h3><p>${tr(a,b)}</p>
+  <div class="wave-figs">${figs.map(([name,wiki,years,roleId,roleEn])=>`<a class="wave-fig" href="https://en.wikipedia.org/wiki/${wiki}" target="_blank" rel="noopener noreferrer" data-wiki="${wiki}"><span class="wave-face"><img alt="${escapeText(name)}" loading="lazy"></span><b>${name}</b><i>${years}</i><span>${tr(roleId,roleEn)}</span></a>`).join('')}</div>
+  </div></article>`).join('');
+$$('#waves article').forEach((card,i)=>{
+  const imgKey=waves[i][6];
+  wikiSummary(imgKey).then(d=>{
+    const box=card.querySelector('.wave-photo'),img=box.querySelector('img');
+    box.classList.remove('loading');
+    if(d&&d.thumb){img.src=d.thumb;img.onload=()=>img.classList.add('loaded');credit(d.thumb,box.querySelector('.wave-credit'));}
+  }).catch(()=>card.querySelector('.wave-photo')?.classList.remove('loading'));
+  card.querySelectorAll('.wave-fig').forEach(el=>{
+    wikiSummary(el.dataset.wiki).then(d=>{
+      if(d&&d.thumb){const img=el.querySelector('img');img.src=d.thumb;img.onload=()=>img.classList.add('loaded');}
+    }).catch(()=>{});
+  });
+});
 if(ID) {
   document.title='History — 12.000 Tahun Sejarah Manusia';
   $('#certName').placeholder='Ketik nama di sini';
