@@ -55,7 +55,7 @@
 .time-deck [data-action=play] svg{fill:currentColor;stroke-width:2.3px}
 .time-caption strong{display:block;font:600 .86rem var(--mono);color:var(--gold-2)}
 .time-caption span{display:block;font:600 1.05rem/1.3 var(--serif);margin-top:4px}
-.time-scale{grid-column:1/-1;padding:8px 4px 0;background:repeating-linear-gradient(90deg,#dec18a55 0 1px,transparent 1px 10px) left top/100% 8px no-repeat}
+.time-scale{grid-column:1/-1;padding:8px 4px 0;background:none}
 .time-scale input[type=range]{height:6px;display:block;margin:8px 0 13px;background:linear-gradient(to right,var(--gold) var(--played),#443d31 var(--played))}
 .time-scale input[type=range]::-webkit-slider-thumb{width:19px;height:19px;box-shadow:0 0 0 5px #e6b45024}
 .time-scale div{display:flex;justify-content:space-between;font:.72rem var(--mono);color:var(--ink-2)}

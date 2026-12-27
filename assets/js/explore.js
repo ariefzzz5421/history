@@ -15,7 +15,6 @@ saveProgress = () => ({...saveHome(),...exploreState});
   ];
   track.innerHTML=eras.map(era=>`<button data-era="${era.id}">
     <i>${icon(era.id)}</i><b>${era.name}</b><small>${fmtYear(era.start)}</small>
-    <span class="era-dots" aria-hidden="true">${steps.map((s,i)=>s.tag===era.id?`<span data-dot="${i}"></span>`:'').join('')}</span>
     </button>`).join('');
   // Representative sites, including launch or publication sites. Global events use a globe marker.
   const locations={
@@ -162,7 +161,6 @@ saveProgress = () => ({...saveHome(),...exploreState});
   function select(next){
     index=clamp(next,0,steps.length-1);
     exploreState.moment=index;
-    $$('.era-dots span',track).forEach(dot=>dot.classList.toggle('current',+dot.dataset.dot===index));
     const step=steps[index], power=TM.powerAt(step.y);
     const era=eras.find(e=>e.id===step.tag);
     const live=HISTORY.powers.filter(p=>step.y>=p.start && step.y<=p.end);
