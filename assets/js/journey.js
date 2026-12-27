@@ -90,6 +90,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
       <path d="M30 16 35 38 56 43 35 48 30 70 25 48 4 43 25 38Z"/><path fill="currentColor" d="M30 16V43L25 38ZM56 43H30L35 38ZM30 70V43L35 48ZM4 43H30L25 48Z"/></svg>
     <small class="map-source snapshot"></small>
     <div class="cinema-vignette" aria-hidden="true"></div>
+    <div class="cinema-topbar" aria-hidden="true"><span class="cinema-eyebrow"></span></div>
     <button type="button" class="cinema-exit" data-action="exit" aria-label="${tr('Keluar layar penuh','Exit full view')}" title="${tr('Keluar layar penuh','Exit full view')}">${icon('close')}</button>
     <div class="cinema-dock" aria-live="polite">
       <div class="cinema-meta"></div>
@@ -206,6 +207,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     $('.time-caption span',root).textContent=stop.title;
     const dock=$('.cinema-dock',root);
     $('.cinema-meta',dock).textContent=[stop.date,stop.era,stop.region||stop.place].filter(Boolean).join(' · ');
+    $('.cinema-eyebrow',root).textContent=$('.cinema-meta',dock).textContent;
     $('.cinema-subtitle',dock).textContent=stop.subtitle||stop.title;
     $('.cinema-summary',dock).textContent=stop.summary||'';
     dock.classList.remove('dock-in'); void dock.offsetWidth; dock.classList.add('dock-in');
@@ -370,6 +372,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     }
     if(timer){elapsedBefore=0;startedAt=performance.now();}
     wakeHud();
+    requestAnimationFrame(()=>{center(false);adjustLabels();});
   }
   full.onclick=()=>setFull(!root.classList.contains('map-full'));
   $('[data-action=exit]',root).onclick=()=>setFull(false);

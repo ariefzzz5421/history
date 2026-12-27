@@ -254,3 +254,52 @@ body .experience-controls{display:none}
 .map-full .atlas-viewport{align-self:stretch}
 @media(orientation:landscape){.cinema-summary{max-width:96ch}}
 #worldJourney.map-full .atlas-viewport,#faithJourney.map-full .atlas-viewport{height:auto}
+
+/* ===== Full View landscape fix: full-bleed map, floating HUD, no stacked deck =====
+   The time deck becomes a transparent overlay: reset/music/speed join the
+   single Exit (X) in a slim top bar, play + scrubber sit in one bottom row
+   under a compact subtitle. Normal (non-full) mode is untouched. */
+.cinema-topbar{display:none}
+.atlas-sheet{--ar:2.5}
+.atlas-sheet.regional{--ar:2.0946}
+.map-full{padding:0;overflow:hidden;background:#050506}
+.map-full .atlas-window{position:absolute;inset:0;padding:0;border:0;border-radius:0;background:#0d1115;box-shadow:none}
+.map-full .gilt{display:none}
+.map-full .atlas-viewport{position:absolute;inset:0;height:auto;max-height:none;border-radius:0;outline:0;display:flex;padding-bottom:28px;box-sizing:border-box}
+.map-full .atlas-sheet{flex:none;margin:auto;width:calc(min(100dvw,calc((100dvh - 118px)*var(--ar)))*var(--zoom,1))}
+.map-full .map-source,.map-full .north{display:none}
+.map-full .cinema-vignette{background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%)}
+/* Slim floating top bar: eyebrow pill left; reset/audio/speed/exit right */
+.map-full .cinema-topbar{display:flex;position:absolute;z-index:9;top:0;left:0;right:0;align-items:center;justify-content:flex-start;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));pointer-events:none;transition:opacity .45s ease}
+.map-full .cinema-eyebrow{max-width:calc(100% - 202px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:999px;background:rgba(10,10,11,.66);border:1px solid #e5bf774d;font:700 .68rem var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2);text-shadow:0 1px 4px #000}
+.map-full .cinema-exit{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:36px;height:36px;border-radius:10px;background:rgba(10,10,11,.66)}
+/* Deck as overlay */
+.map-full .time-deck{position:absolute;inset:0;z-index:10;display:block;padding:0;border:0;border-radius:0;background:none;pointer-events:none;transition:opacity .45s ease}
+.map-full .time-deck button,.map-full .time-deck .experience-button{pointer-events:auto;width:36px;height:36px;border-radius:10px;background:rgba(10,10,11,.66);border:1px solid #e5bf7766;color:var(--gold-2);backdrop-filter:blur(6px)}
+.map-full .time-caption,.map-full .time-deck [data-action=full]{display:none}
+.map-full .time-deck [data-action=reset]{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(158px + env(safe-area-inset-right))}
+.map-full .deck-music{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(114px + env(safe-area-inset-right))}
+.map-full .time-deck .deck-speed{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(52px + env(safe-area-inset-right));width:54px;min-width:54px;padding:0}
+/* Compact horizontal zoom pill below the top bar, clear of the subtitle */
+.map-full .magnify{top:calc(52px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));display:flex;flex-direction:row;align-items:center;border-radius:999px;background:rgba(10,10,11,.66);backdrop-filter:blur(6px);z-index:9;transition:opacity .45s ease}
+.map-full .magnify button{width:34px;height:34px;border-radius:999px}
+.map-full .magnify [data-action=fit]{border-block:0;border-inline:1px solid #bd955848;border-radius:0;width:auto;min-width:36px;height:34px;padding:0 6px}
+/* Slim subtitle dock + single-row scrubber */
+.map-full .cinema-dock{padding:24px max(1rem,env(safe-area-inset-right)) 54px max(1rem,env(safe-area-inset-left));background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.48) 55%,transparent)}
+.map-full .cinema-meta,.map-full .cinema-summary{display:none}
+.map-full .cinema-subtitle{margin:0 auto;max-width:42rem;font-size:clamp(12px,2.8vh,16px);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.map-full .time-deck [data-action=play]{position:absolute;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));width:32px;height:32px;border-radius:50%;background:var(--gold);color:#17120b}
+.map-full .time-scale{position:absolute;left:calc(56px + env(safe-area-inset-left));right:calc(14px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));height:36px;display:flex;align-items:center;gap:10px;padding:0;background:none;pointer-events:auto}
+.map-full .time-scale input[type=range]{flex:1;min-width:0;margin:0}
+.map-full .time-scale div{display:contents}
+.map-full .time-scale div span{font:.7rem var(--mono);font-variant-numeric:tabular-nums;color:#d8cfbc;text-shadow:0 1px 4px #000;white-space:nowrap}
+.map-full .time-scale div span:first-child{order:-1}
+.map-full .time-scale div span:nth-child(2){display:none}
+.map-full .cinema-progress{height:2px;z-index:11}
+/* Auto-hide HUD while playing: subtitle + progress stay, exit stays reachable */
+.map-full.hud-hidden .cinema-topbar,.map-full.hud-hidden .magnify,.map-full.hud-hidden .time-deck{opacity:0;pointer-events:none}
+.map-full.hud-hidden .time-deck button,.map-full.hud-hidden .time-deck .experience-button,.map-full.hud-hidden .time-scale{pointer-events:none}
+@media(orientation:landscape) and (max-height:520px){
+  .map-full .cinema-subtitle{font-size:clamp(12px,3.4vh,15px)}
+  .map-full .cinema-dock{padding-top:18px}
+}
