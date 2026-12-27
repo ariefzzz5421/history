@@ -229,10 +229,9 @@ saveProgress = () => ({...saveHome(),...exploreState});
   const number=new Intl.NumberFormat(tr('id-ID','en-US'),{minimumFractionDigits:1,maximumFractionDigits:1});
   const value=n=>number.format(n/1e9);
   const ranges=[[1800,2100],[1800,2026],[2000,2100]];
-  root.innerHTML=`<div class="pop-odometer" aria-label="${tr('Estimasi populasi dunia saat ini','Estimated world population right now')}">
-    <div class="odo-label"><span class="live-dot"></span>${tr('Populasi dunia sekarang · estimasi langsung','World population now · live estimate')}</div>
+  root.innerHTML=`<div class="pop-odometer" aria-label="${tr('Populasi dunia saat ini','World population right now')}">
+    <div class="odo-label"><span class="live-pill"><span class="live-dot"></span>LIVE</span><span>${tr('Populasi dunia sekarang','World population now')}</span></div>
     <div class="odo-digits" id="odoDigits" aria-hidden="true"></div>
-    <small>${tr('Interpolasi proyeksi menengah PBB WPP 2024 (1 Jan 2026–1 Jan 2027) · bertambah bersih ±2,2 jiwa/detik · bukan sensus real-time','Interpolated from UN WPP 2024 medium projection (1 Jan 2026–1 Jan 2027) · net +~2.2 people/sec · not a real-time census')}</small>
     </div>
   <div class="plot-top">
     <div><span id="periodLabel"></span><div class="population-value"><strong id="popValue"></strong> ${tr('miliar jiwa','billion people')}</div>
@@ -240,7 +239,7 @@ saveProgress = () => ({...saveHome(),...exploreState});
     <div class="range-options">${ranges.map(([a,b],i)=>`<button data-range="${i}">${i===0?tr('Semua','All'):a+'–'+b}</button>`).join('')}</div>
     </div>
     <div id="graph" role="slider" tabindex="0" aria-label="${tr('Populasi per tahun','Population by year')}"></div>
-    <div class="legend-pop"><span>${tr('Estimasi','Estimates')}</span><span>${tr('Proyeksi PBB','UN forecast')}</span>
+    <div class="legend-pop"><span>${tr('Historis','Historical')}</span><span>${tr('Proyeksi PBB','UN forecast')}</span>
     <small>${tr('Geser atau gunakan tombol ← →','Drag or use ← →')}</small></div>`;
   (function odometer(){
     const el=$('#odoDigits'); if(!el) return;
@@ -283,13 +282,13 @@ saveProgress = () => ({...saveHome(),...exploreState});
     selected=date;
     exploreState.populationYear=date;
     exploreState.range=range;
-    const type=date>cutoff?tr('Proyeksi PBB','UN projection'):tr('Estimasi','Estimate');
-    $('#periodLabel').textContent=date+' · '+type;
+    const type=date>cutoff?tr('Proyeksi PBB','UN projection'):'';
+    $('#periodLabel').textContent=type?date+' · '+type:String(date);
     $('#popValue').textContent=value(count);
     const [start,base]=series[0];
     $('#change').textContent='+'+number.format((count/base-1)*100)+'% '+tr('sejak ','since ')+start;
     graph.setAttribute('aria-valuenow',date);
-    graph.setAttribute('aria-valuetext',date+' · '+value(count)+tr(' miliar · ',' billion · ')+type);
+    graph.setAttribute('aria-valuetext',date+' · '+value(count)+tr(' miliar',' billion')+(type?' · '+type:''));
     $('#hair').setAttribute('transform',`translate(${x(date)},0)`);
     $('#dot').setAttribute('transform',`translate(0,${y(count)})`);
     $('#popTag').setAttribute('transform',`translate(${clamp(x(date),72,w-54)-x(date)},${y(count)<110?20:y(count)-34})`);
