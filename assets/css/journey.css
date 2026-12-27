@@ -303,3 +303,7 @@ body .experience-controls{display:none}
 .map-full .world .topography{opacity:1}
 .map-full .topography img{filter:contrast(2.05) brightness(.62)}
 .map-full .world .territories img{opacity:.8}
+
+/* No pinch zoom on the map itself: one-finger pan only */
+.atlas-viewport{touch-action:pan-x pan-y}
+.map-full .atlas-viewport{touch-action:pan-x pan-y}

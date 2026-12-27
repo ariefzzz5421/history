@@ -416,6 +416,8 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     e.preventDefault();
     scale(e.key==='0'?1:zoom+(e.key==='-'?-.5:.5));
   };
+  /* Block iOS Safari pinch gesture zoom on the map */
+  view.addEventListener('gesturestart',e=>e.preventDefault());
   view.ondblclick=e=>{
     if(e.target.closest('button'))return;
     const r=view.getBoundingClientRect();
