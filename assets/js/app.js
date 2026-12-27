@@ -483,11 +483,11 @@ function renderFigures() {
 (function figuresInit() {
   const eras = [...new Set(HISTORY.figures.map(f => f.era))];
   $('#figFilters').innerHTML =
-    `<button class="tbtn on" data-f="all">${tr(`Semua (`,`Everyone (`)}${HISTORY.figures.length})</button>` +
+    `<button class="tbtn on" data-f="all">${icon('figures')}${tr(`Semua (`,`Everyone (`)}${HISTORY.figures.length})</button>` +
     eras.map(id => {
       const e = HISTORY.eras.find(x => x.id === id);
       const n = HISTORY.figures.filter(f => f.era === id).length;
-      return `<button class="tbtn" data-f="${id}">${e.name} (${n})</button>`;
+      return `<button class="tbtn" data-f="${id}">${icon(id)}${e.name} (${n})</button>`;
     }).join('');
 
   $('#figFilters').addEventListener('click', e => {

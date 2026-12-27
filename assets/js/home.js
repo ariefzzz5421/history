@@ -11,7 +11,6 @@ if(ID) {
   $('#certName').placeholder='Ketik nama di sini';
   $('#tmSlider').ariaLabel='Pilih tahun';
   $$('.modal-close').forEach(b=>b.ariaLabel='Tutup');
-  $('.foot-note').innerHTML='<b>History</b> — perjalanan dari 10 000 BC hingga kini. Tanggal kuno dan statistik kekuasaan merupakan perkiraan. Biografi dari '+external('https://www.mediawiki.org/wiki/API:REST_API','Wikipedia REST API')+' (CC BY-SA). Hak gambar mengikuti lisensi masing-masing.';
   const eras=['Zaman Batu','Zaman Perunggu','Zaman Besi','Zaman Klasik','Abad Pertengahan','Modern Awal','Zaman Industri','Era Modern','Era Digital'];
   HISTORY.eras.forEach((era,i)=>{era.name=eras[i];era.blurb=periods[era.id][2];});
   const events = {

@@ -249,6 +249,8 @@ input[type=range]::-moz-range-thumb{
   padding:9px 18px; border-radius:999px; cursor:pointer; font-size:.82rem;
   font-family:var(--sans); transition:.25s;
 }
+.tbtn{display:inline-flex;align-items:center;gap:7px}
+.tbtn svg{width:16px;height:16px;flex:none}
 .tbtn:hover{ color:var(--ink); border-color:var(--gold) }
 .tbtn.on{ background:var(--gold); color:#111; border-color:var(--gold); font-weight:600 }
 
