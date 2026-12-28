@@ -21,14 +21,20 @@ Static HTML, CSS and browser JavaScript. Node serves local routes and validates 
 - `/` also includes the four industrial revolutions and a population chart. The historical series ends in 2026. The dashed segment uses rounded [UN 2024 projections](https://www.un.org/en/node/219445), including an approximate peak in the mid-2080s.
 - Click the active era or any of the 64 events to open an archive sheet. Objects provide context and may predate or postdate the event. Check each caption and source. Some entries include primary documents in translation.
 - `/agama` compares 42 milestones by century, with four historical lanes and a regional filter. Tradition dates are not claims of archaeological confirmation. Kadiri appears as regional context. The schematic routes use [Natural Earth](https://www.naturalearthdata.com/) public domain land outlines.
-- Audio uses Web Audio oscillators after a click. No audio asset or autoplay.
+- The sidebar music player streams tracks from ariefz.xyz. Full View has a separate narration control.
 - The 82 figures belong to eight eras (6 + 5 + 18 + 18 + 14 + 10 + 10 + 1). Tim Berners-Lee is the Digital Age entry.
 
 ## Interactive maps
 
 The world atlas uses Natural Earth's [50m shaded relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/) in WebP format, masked to the coastline. The public domain relief spans 90° N to 90° S and is cropped in CSS to 84° N through 60° S. A procedural grain layer substitutes for unavailable relief. Ship and satellite icons are from [OpenMoji](https://openmoji.org/) (1F6A2 and 1F6F0, black PNG, CSS gold tint, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The satellite is symbolic of the space age.
 
-`assets/js/relief.js` configures the eras, including a 1960–1991 Cold War overlay. Arcs are thematic connections across an era. They do not establish particular voyages, actual satellite orbits or simultaneous events. The 1991 CERN stop is shared with the transition to the digital era. Use +/−, double click, Shift + wheel, or 0 to reset zoom.
+`assets/js/relief.js` configures the eras, including a 1960–1991 Cold War overlay. Arcs are thematic connections across an era. They do not establish particular voyages, actual satellite orbits or simultaneous events. The 1991 CERN stop is shared with the transition to the digital era. Pinch, double-click or use Shift + wheel to zoom. With the map focused, use +/− to zoom or 0 to reset.
+
+### Full View stories
+
+Open Full View on the world or faith map and press Play. The speaker button next to playback speed toggles narration and remembers the setting on this device. The browser reads each summary using an Indonesian or English voice matching the story text. Voice quality and availability depend on the device. If speech is unavailable, playback continues with captions. The timer waits for speech to finish before moving on. Pausing, scrubbing and leaving Full View stop speech. Pressing Play again starts the current summary from the beginning.
+
+In portrait, drag across the wider map to explore. Flags wrap below the map. In landscape, callouts stay on the map and leave room for the active location, controls and subtitles. If the screen is too crowded, the inline map still lists every active power below it.
 
 ## Country directory
 

@@ -121,26 +121,62 @@ saveProgress = () => ({...saveHome(),...exploreState});
   const banners=document.createElement('div');
   banners.className='kingdoms';
   sheet.append(banners);
-  // Keep the active location, old event markers and neighbouring banners readable.
-  function placeBanners(){
-    const {left,top,width:w,height:h}=sheet.getBoundingClientRect();
-    const blocked=$$('.era-scene:not(.retiring) .landmark:not(.halo-only),.beacon,.beacon span,.atlas-pin:not([hidden])',sheet).map(el=>{
-      const r=el.getBoundingClientRect();
-      return [r.left-left,r.top-top,r.right-left,r.bottom-top];
-    });
+  // In portrait use the space under the map as a wrapping flag key. In
+  // landscape, place callouts only where the complete label will fit.
+  function placeBanners(full,portrait){
+    const frame=sheet.closest('.atlas-window');
+    if(full && portrait){
+      if(banners.parentNode!==frame)frame.insertBefore(banners,$('.cinema-dock',frame));
+      return;
+    }
+    if(banners.parentNode!==sheet)sheet.append(banners);
+    const rect=sheet.getBoundingClientRect(), w=sheet.clientWidth, h=sheet.clientHeight;
+    const scale=rect.width/w;
+    if(!w || !scale)return;
+    // Convert all measurements to untransformed sheet pixels. The flyover
+    // scales screen rectangles but not offsetWidth or the leader lengths.
+    const local=r=>[(r.left-rect.left)/scale,(r.top-rect.top)/scale,
+                    (r.right-rect.left)/scale,(r.bottom-rect.top)/scale];
+    let left=8,top=10,right=w-8,bottom=h-10;
+    if(full){
+      const [x,y,u]=local(frame.getBoundingClientRect());
+      const dock=$('.cinema-dock',frame);
+      const captionTop=y+(dock.offsetTop+$('.cinema-subtitle',dock).offsetTop)/scale;
+      const inset=Math.max(16,frame.clientWidth*.022);
+      left=Math.max(left,x+inset);
+      right=Math.min(right,u-inset);
+      top=Math.max(top,y+$('.cinema-exit',frame).offsetTop+46);
+      bottom=Math.min(bottom,captionTop-12);
+    }
+    const obstacles=full || sheet.closest('.playing')?'.beacon,.beacon span':
+      '.era-scene:not(.retiring) .landmark:not(.halo-only),.beacon,.beacon span,.atlas-pin:not([hidden])';
+    const blocked=$$(obstacles,sheet).map(el=>local(el.getBoundingClientRect()));
     const sizes=Array.from(banners.children,el=>[el,el.offsetWidth,el.offsetHeight]);
     for(const [el,bw,bh] of sizes){
       const [lon,lat]=seats[el.dataset.power];
       const x=(lon+180)*w/360,y=(84-lat)*h/144;
       let best=Infinity, bx,by;
-      for(let dy=-6;dy<=6;dy++){
-        for(const dx of [0,-.5,.5,-1,1,-1.5,1.5]){
-          const l=clamp(x-bw/2+dx*bw,8,w-bw-8),t=clamp(y-bh/2+dy*(bh+6),10,h-bh-10);
-          const count=blocked.filter(([a,b,c,d])=>l<c+5 && l+bw>a-5 && t<d+5 && t+bh>b-5).length;
-          const cost=count*1000+Math.hypot(l+bw/2-x,t+bh/2-y);
-          if(cost<best){best=cost;bx=l;by=t;}
+      if(right-left>=bw && bottom-top>=bh){
+        const cx=clamp(x-bw/2,left,right-bw), cy=clamp(y-bh/2,top,bottom-bh);
+        // Try the nearest edges of each obstacle as well as the anchor.
+        const xs=[cx,left,right-bw],ys=[cy,top,bottom-bh];
+        for(const [a,b,c,d] of blocked){
+          xs.push(a-bw-7,c+7);
+          ys.push(b-bh-7,d+7);
+        }
+        for(const l of xs){
+          if(l<left || l+bw>right)continue;
+          for(const t of ys){
+            if(t<top || t+bh>bottom)continue;
+            const cost=Math.hypot(l+bw/2-x,t+bh/2-y);
+            if(cost>=best)continue;
+            if(blocked.some(([a,b,c,d])=>l<c+6 && l+bw>a-6 && t<d+6 && t+bh>b-6))continue;
+            best=cost;bx=l;by=t;
+          }
         }
       }
+      el.style.visibility=bx===undefined?'hidden':'';
+      if(bx===undefined)continue;
       blocked.push([bx,by,bx+bw,by+bh]);
       el.style.left=bx+'px';
       el.style.top=by+'px';
