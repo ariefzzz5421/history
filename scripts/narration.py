@@ -9,6 +9,12 @@ from supertonic import TTS
 
 root = Path(__file__).resolve().parents[1]
 stories = json.loads((root / 'assets/js/stories.js').read_text().split('=', 1)[1].strip().rstrip(';'))
+# Keep source order independent of the filters and chronological sort.
+faith = (root / 'assets/js/faith.js').read_text().split('const records=`', 1)[1].split('`', 1)[0]
+for index, row in enumerate(faith.splitlines()):
+    fields = row.split('|')
+    stories[f'faith-{index}'] = {'id': fields[6], 'en': fields[8]}
+
 dest = root / 'assets/narration'
 dest.mkdir(exist_ok=True)
 model = TTS(model='supertonic-3', auto_download=True)
