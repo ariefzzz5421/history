@@ -333,3 +333,42 @@ body .experience-controls{display:none}
   .map-full .atlas-viewport{align-items:center}
   .map-full .atlas-sheet{margin:0 auto;width:calc(max(100dvw,calc(100dvh*var(--ar)))*var(--zoom,1))}
 }
+
+/* Story controls share the same safe area as playback speed and exit. */
+.cinema-voice{display:none}
+.map-full .cinema-voice{
+  position:absolute;z-index:9;display:grid;place-items:center;
+  top:calc(8px + env(safe-area-inset-top));right:calc(114px + env(safe-area-inset-right));
+  width:36px;height:36px;border-radius:10px;cursor:pointer;
+  border:1px solid #e5bf7766;background:rgba(10,10,11,.8);color:var(--gold-2);
+  transition:opacity .45s ease,visibility .45s
+}
+.map-full .cinema-voice[aria-pressed=true]{background:#f5d78e;color:#17120b}
+.map-full .cinema-voice:disabled{opacity:.5;cursor:default}
+.map-full.hud-hidden .cinema-voice{opacity:0;visibility:hidden;pointer-events:none}
+.map-full .cinema-eyebrow{max-width:calc(100% - 156px)}
+.map-full .cinema-dock{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+.map-full .cinema-summary{-webkit-line-clamp:4;text-wrap:pretty}
+.map-full .atlas-sheet{transition:none}
+.map-full .beacon span{max-width:calc(50dvw - 52px);overflow:hidden;text-overflow:ellipsis}
+.map-full .kingdoms span{font-size:11.5px;padding:4px 7px;gap:6px}
+.map-full .kingdoms svg{width:21px;height:14px;flex:none}
+@media(orientation:landscape){
+  .map-full .atlas-viewport{align-items:flex-start}
+  .map-full .atlas-sheet{margin:var(--camera-space,0px) auto}
+  .map-full .cinema-summary{-webkit-line-clamp:3}
+}
+@media(orientation:portrait){
+  .map-full .atlas-window{flex-direction:column;padding-top:calc(52px + env(safe-area-inset-top))}
+  .map-full .atlas-viewport{position:relative;inset:auto;width:100%;min-height:0}
+  .map-full .atlas-sheet{width:calc(155dvw * var(--zoom,1));margin:auto 0}
+  .map-full .atlas-window>.kingdoms{
+    position:relative;display:flex;align-items:center;flex-wrap:wrap;
+    justify-content:center;gap:6px;padding:8px 10px 0;flex:none
+  }
+  .map-full .atlas-window>.kingdoms>div{position:static;visibility:visible!important}
+  .map-full .kingdoms i,.map-full .kingdoms:empty{display:none}
+  .map-full .cinema-dock{position:relative;flex:none;padding-top:clamp(14px,3dvh,32px)}
+  .map-full .cinema-summary{max-width:38ch;line-height:1.4}
+  .map-full .cinema-eyebrow{font-size:10px;letter-spacing:.08em;padding:7px 9px}
+}

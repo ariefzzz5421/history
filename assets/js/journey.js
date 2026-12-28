@@ -1,6 +1,8 @@
 'use strict';
 
 Object.assign(icons,{
+  voice:'M3 9h4l5-4v14l-5-4H3ZM16 8a6 6 0 0 1 0 8M19 5a10 10 0 0 1 0 14',
+  silent:'M3 9h4l5-4v14l-5-4H3ZM16 10l5 5m0-5-5 5',
   play:'M7 4 20 12 7 20Z', pause:'M8 5v14m8-14v14',
   reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6',
   expand:'M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5',
@@ -56,6 +58,80 @@ function snapshotLayer(root){
   };
 }
 
+// Narrate the same text as the subtitle. Story content currently uses tr(id,en),
+// even when another language is selected for the navigation.
+function storyNarration(button){
+  const synth=window.speechSynthesis;
+  const available=!!synth && !!window.SpeechSynthesisUtterance;
+  const lang=tr('id-ID','en-GB');
+  const music=document.querySelector('[data-music-audio]');
+  let enabled=available, active=null, watchdog, restoreMusic;
+  try{enabled=available && localStorage.getItem('history.narration')!=='off';}catch{}
+  function render(unavailable=false){
+    button.disabled=!available;
+    button.setAttribute('aria-pressed',String(enabled && !unavailable));
+    button.title=button.ariaLabel=unavailable||!available
+      ?tr('Suara narasi tidak tersedia','Narration unavailable')
+      :tr('Narasi cerita','Story narration');
+    button.innerHTML=icon(enabled && !unavailable?'voice':'silent');
+  }
+  function chooseVoice(){
+    const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.slice(0,2));
+    const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?8:0)
+      +(v.localService?4:0)+(v.lang===lang?2:0)+(v.default?1:0);
+    return voices.sort((a,b)=>score(b)-score(a))[0];
+  }
+  function stop(cancel=true){
+    if(!active)return;
+    active=null;
+    clearTimeout(watchdog);
+    if(cancel)synth.cancel();
+    restoreMusic?.();
+    restoreMusic=null;
+  }
+  function read(text,speed){
+    stop();
+    if(!enabled || !text)return;
+    const voice=chooseVoice();
+    if(!voice && synth.getVoices().length){render(true);return;}
+    const line=new SpeechSynthesisUtterance(text);
+    line.lang=voice?.lang || lang;
+    if(voice)line.voice=voice;
+    line.rate=.94*Math.sqrt(speed);
+    line.pitch=.96;
+    active=line;
+    render();
+    line.onstart=()=>{
+      if(active!==line || !music)return;
+      const volume=music.volume, muted=music.muted;
+      music.volume=volume*.25;
+      // iOS may leave volume under hardware control.
+      if(music.volume===volume)music.muted=true;
+      restoreMusic=()=>{music.volume=volume;music.muted=muted;};
+    };
+    function finish(failed){
+      if(active!==line)return;
+      stop(failed);
+      if(failed)render(true);
+    }
+    line.onend=()=>finish(false);
+    line.onerror=()=>finish(true);
+    // A missing speech service must never stall the timeline.
+    watchdog=setTimeout(()=>finish(true),Math.max(12000,text.length*150/line.rate));
+    try{synth.speak(line);}catch{finish(true);}
+  }
+  function toggle(){
+    enabled=!enabled;
+    try{localStorage.setItem('history.narration',enabled?'on':'off');}catch{}
+    if(!enabled)stop();
+    render();
+    return enabled;
+  }
+  render();
+  if(available)synth.getVoices();
+  return {read,stop,toggle,get busy(){return !!active;}};
+}
+
 // Geographic coordinates identify a reference location, not political boundaries.
 function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   const width=regional?930:1080, height=regional?444:432;
@@ -91,6 +167,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     <div class="cinema-vignette" aria-hidden="true"></div>
     <div class="cinema-topbar" aria-hidden="true"><span class="cinema-eyebrow"></span></div>
     <button type="button" class="cinema-exit" data-action="exit" aria-label="${tr('Keluar layar penuh','Exit full view')}" title="${tr('Keluar layar penuh','Exit full view')}">${icon('close')}</button>
+    <button type="button" data-action="voice" class="cinema-voice"></button>
     <div class="cinema-dock" aria-live="polite">
       <div class="cinema-meta"></div>
       <div class="cinema-subtitle"></div>
@@ -115,6 +192,17 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   <div class="map-key">
     <label><input type="checkbox" class="all-pins"> ${tr('Semua titik waktu','All time markers')}</label>
   </div>`;
+  const voiceButton=$('.cinema-voice',root);
+  const narration=storyNarration(voiceButton);
+  const isFull=()=>root.classList.contains('map-full');
+  const portrait=matchMedia('(orientation:portrait)');
+  function narrate(){
+    if(timer && isFull())narration.read(stops[current].summary,speed);
+  }
+  voiceButton.onclick=()=>{
+    if(narration.toggle())narrate();
+    wakeHud();
+  };
   const showLayer=snapshotLayer(root);
   const view=$('.atlas-viewport',root), sheet=$('.atlas-sheet',root), sites=$('.sites',root);
   const pin=$('.beacon',root), range=$('input',root), play=$('[data-action=play]',root);
@@ -171,7 +259,20 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     el.style.top=y/height*100+'%';
   }
   function center(animate){
-    view.scrollTo({left:pin.offsetLeft-view.clientWidth/2,top:pin.offsetTop-view.clientHeight/2,
+    // Leave the active pin between the top controls and the caption.
+    let targetY=view.clientHeight/2;
+    if(isFull() && !portrait.matches){
+      const caption=$('.cinema-subtitle',root);
+      const safeTop=$('.cinema-exit',root).offsetTop+72;
+      const safeBottom=caption.offsetParent.offsetTop+caption.offsetTop-36;
+      targetY=clamp(pin.offsetTop,safeTop,safeBottom);
+      const space=Math.max(0,targetY-pin.offsetTop,
+        pin.offsetTop-targetY+view.clientHeight-sheet.clientHeight);
+      view.style.setProperty('--camera-space',Math.ceil(space)+'px');
+    }
+    const top=sheet.offsetTop+pin.offsetTop-targetY;
+    if(isFull())view.scrollTop=top;
+    view.scrollTo({left:sheet.offsetLeft+pin.offsetLeft-view.clientWidth/2,top,
       behavior:animate && !reduced?'smooth':'instant'});
   }
   let lastChange=-Infinity;
@@ -188,18 +289,15 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     pin.style.setProperty('--tint',stop.color||'var(--gold-2)');
     updatePeriod();
     cancelFlight();
-    adjustLabels();
     if(animate && !motion.matches && previous && previous!==stop)fly(before);
-    const flownFrom=previous;
     previous=stop;
-    const cinematic=animate && !motion.matches && timer && focus && zoom===1;
+    const cinematic=!isFull() && animate && !motion.matches && timer && focus && zoom===1;
     if(cinematic && view.clientWidth>760){
       const [fx,fy]=project([focus.lon,focus.lat]);
       sheet.style.transformOrigin=fx/width*100+'% '+fy/height*100+'%';
       sheet.animate([{transform:'scale(1)'},{transform:'scale('+focus.zoom+')'},{transform:'scale(1)'}],
         {duration:2300,easing:'ease-in-out'});
     }
-    center(animate && !motion.matches);
     range.value=index;
     range.style.setProperty('--played',index/Math.max(1,stops.length-1)*100+'%');
     range.setAttribute('aria-valuetext',stop.date+' · '+stop.title);
@@ -214,33 +312,29 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     $('.cinema-year',dock).textContent=stop.date;
     $('.cinema-summary',dock).textContent=stop.summary||'';
     dock.classList.remove('dock-in'); void dock.offsetWidth; dock.classList.add('dock-in');
-    if(timer){startedAt=performance.now();elapsedBefore=0;}
+    // Moving the portrait key into its own row changes the viewport height.
+    if(isFull() && portrait.matches)layoutBanners?.(true,true);
+    center(animate && !motion.matches);
+    adjustLabels();
+    progressFill.style.width='0%';
+    if(timer){startedAt=performance.now();elapsedBefore=0;narrate();}
     kenBurns?.cancel(); kenBurns=null;
-    if(timer && root.classList.contains('map-full') && !motion.matches){
-      /* Smooth flyover across the shaded geography: drift in from the
-         previous moment's direction while easing the zoom, then settle
-         with a slow push toward the active place. */
-      const [px,py]=project(stop.loc);
-      const from=flownFrom && flownFrom!==stop ? project(flownFrom.loc) : null;
-      const dx=from ? clamp((from[0]-px)/width*sheet.clientWidth*.22,-84,84)
-                    : (0.5-px/width)*44;
-      const dy=from ? clamp((from[1]-py)/height*sheet.clientHeight*.22,-42,42)
-                    : (0.5-py/height)*22;
-      sheet.style.transformOrigin='50% 50%';
-      kenBurns=sheet.animate([
-        {transform:'translate('+dx+'px,'+dy+'px) scale(1.1)'},
-        {transform:'translate('+(dx*.35)+'px,'+(dy*.35-4)+'px) scale(1.07)',offset:.45},
-        {transform:'translate(0,-6px) scale(1.05)'}
-      ],{duration:momentMs(),easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'});
+    if(timer && isFull() && !motion.matches){
+      // A single gentle push keeps the pin fixed and the labels in the same
+      // coordinate system throughout the shot, including the last frame.
+      sheet.style.transformOrigin=pin.offsetLeft+'px '+pin.offsetTop+'px';
+      kenBurns=sheet.animate([{transform:'scale(1)'},{transform:'scale(1.035)'}],
+        {duration:momentMs(),easing:'ease-out',fill:'forwards'});
     }
-    if(index===stops.length-1) pause();
+    if(index===stops.length-1 && !isFull())pause();
   }
   function adjustLabels(){
     const label=$('span',pin);
     if(!label)return;
-    pin.classList.toggle('west',pin.offsetLeft>sheet.clientWidth-165);
+    const room=view.getBoundingClientRect().right-pin.getBoundingClientRect().right;
+    pin.classList.toggle('west',isFull()?room<label.offsetWidth+18:pin.offsetLeft>sheet.clientWidth-165);
     relief?.layout();
-    layoutBanners?.();
+    layoutBanners?.(isFull(),portrait.matches);
     const badges=$$(".kingdoms span,.era-scene:not(.retiring) .landmark:not(.halo-only)",sheet).map(el=>el.getBoundingClientRect());
     const overlap=label.getBoundingClientRect();
     for(const el of $$('.itineraries text',sheet)){
@@ -258,7 +352,8 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     if(!timer)return;
     const p=(elapsedBefore+now-startedAt)/momentMs();
     progressFill.style.width=Math.min(p,1)*100+'%';
-    if(p>=1){
+    if(p>=1 && !narration.busy){
+      if(current===stops.length-1)return pause();
       elapsedBefore=0; startedAt=now;
       onSelect(current+1);
       if(!timer)return;
@@ -266,6 +361,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     raf=requestAnimationFrame(tick);
   }
   function pause(){
+    narration.stop();
     if(!timer)return;
     elapsedBefore+=performance.now()-startedAt;
     cancelAnimationFrame(raf); raf=null;
@@ -282,7 +378,8 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     root.classList.add('playing');
     timer=true; startedAt=performance.now(); elapsedBefore=0;
     progressFill.style.width='0%';
-    kenBurns?.play();
+    if(kenBurns?.playState==='paused')kenBurns.play();
+    narrate();
     cancelAnimationFrame(raf);
     raf=requestAnimationFrame(tick);
     wakeHud();
@@ -290,7 +387,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   function wakeHud(){
     root.classList.remove('hud-hidden');
     clearTimeout(hudTimer);
-    if(timer && root.classList.contains('map-full'))
+    if(timer && isFull())
       hudTimer=setTimeout(()=>root.classList.add('hud-hidden'),3000);
   }
   root.addEventListener('pointermove',wakeHud);
@@ -348,7 +445,10 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   speedBtn.onclick=()=>{
     speed=speed===1?1.5:speed===1.5?2:1;
     speedBtn.textContent=speed+'×';
-    if(timer){elapsedBefore=0;startedAt=performance.now();progressFill.style.width='0%';}
+    if(timer){
+      elapsedBefore=0;startedAt=performance.now();progressFill.style.width='0%';
+      narrate();
+    }
   };
   let frame;
   range.oninput=()=>{
@@ -365,6 +465,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     if(on===root.classList.contains('map-full'))return;
     if(on&&!fullHome){fullHome=document.createComment('map-home');root.after(fullHome);document.body.append(root);}
     root.classList.toggle('map-full',on);
+    layoutBanners?.(on,portrait.matches);
     root.classList.remove('rotate-dismissed','hud-hidden');
     document.documentElement.style.overflow=on?'hidden':'';
     document.body.style.overflow=on?'hidden':'';
@@ -372,13 +473,14 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     full.title=full.ariaLabel=on?tr('Kecilkan','Minimize'):tr('Layar penuh','Full view');
     full.setAttribute('aria-expanded',String(on));
     if(on){
+      narrate();
       // Native fullscreen where supported; the fixed CSS overlay above is
       // the rock-solid fallback (iOS Safari blocks element fullscreen).
       try{await root.requestFullscreen?.();}catch(e){}
-      try{await screen.orientation?.lock?.('landscape');}catch(e){}
-      full.focus({preventScroll:true});
+      $('[data-action=exit]',root).focus({preventScroll:true});
     }else{
-      try{screen.orientation?.unlock?.();}catch(e){}
+      pause();
+      view.style.removeProperty('--camera-space');
       if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){}}
       kenBurns?.cancel(); kenBurns=null;
       if(fullHome){fullHome.after(root);fullHome.remove();fullHome=null;}
@@ -398,12 +500,14 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
   function scale(next,point){
     cancelFlight();
-    const ratio=clamp(next,1,4)/zoom;
+    // Pinch around the touch midpoint even when the sheet is letterboxed.
+    const x=point && (view.scrollLeft+point[0]-sheet.offsetLeft)/sheet.offsetWidth;
+    const y=point && (view.scrollTop+point[1]-sheet.offsetTop)/sheet.offsetHeight;
     zoom=clamp(next,1,4);
     sheet.style.setProperty('--zoom',zoom);
     if(point){
-      view.scrollLeft=(view.scrollLeft+point[0])*ratio-point[0];
-      view.scrollTop=(view.scrollTop+point[1])*ratio-point[1];
+      view.scrollLeft=sheet.offsetLeft+x*sheet.offsetWidth-point[0];
+      view.scrollTop=sheet.offsetTop+y*sheet.offsetHeight-point[1];
     }else center(false);
     adjustLabels();
   }
@@ -469,12 +573,21 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     scale(zoom*(e.ctrlKey?Math.exp(-e.deltaY*.01):1-Math.sign(e.deltaY)*.125),[e.clientX-r.left,e.clientY-r.top]);
   },{passive:false});
   scale(1);
-  let viewWidth;
+  let scrollFrame;
+  view.addEventListener('scroll',()=>{
+    if(!isFull() || scrollFrame)return;
+    scrollFrame=requestAnimationFrame(()=>{scrollFrame=null;adjustLabels();});
+  });
+  document.fonts?.ready.then(adjustLabels);
+  portrait.addEventListener('change',()=>{
+    if(!isFull())return;
+    layoutBanners?.(true,portrait.matches);
+    center(false);
+    adjustLabels();
+  });
   new ResizeObserver(()=>{
-    if(viewWidth===view.clientWidth)return;
-    viewWidth=view.clientWidth;
     cancelFlight();center(false);adjustLabels();
-  }).observe(view);
+  }).observe($('.atlas-window',root));
   new IntersectionObserver(([entry])=>{
     entry.target.classList.toggle('in-view',entry.isIntersecting);
     relief?.sync();
