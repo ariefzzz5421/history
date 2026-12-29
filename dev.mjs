@@ -5,7 +5,7 @@ import {extname} from 'node:path';
 const config = JSON.parse(await readFile(new URL('./vercel.json', import.meta.url)));
 const pages = new Map(config.rewrites.map(({source, destination}) => [source, destination]));
 pages.set('/', '/index.html').set('/agama/', '/agama/index.html').set('/negara/', '/negara/index.html');
-const types = {'.mp3':'audio/mpeg', '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png'};
+const types = {'.jpg':'image/jpeg', '.mp3':'audio/mpeg', '.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.svg':'image/svg+xml', '.webp':'image/webp', '.png':'image/png'};
 const port = Number(process.argv[2] || process.env.PORT || 5173);
 createServer(async (req, res) => {
   try {

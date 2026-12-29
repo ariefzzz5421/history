@@ -59,7 +59,7 @@ def script(key, row, lang):
     return intro + '. ' + text
 
 
-dest = root / 'assets/narration'
+dest = root / os.environ.get('VOICE_OUTPUT', 'assets/narration')
 dest.mkdir(exist_ok=True)
 part = int(os.environ.get('VOICE_PART', '0'))
 total = int(os.environ.get('VOICE_PARTS', '1'))

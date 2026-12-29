@@ -79,6 +79,17 @@ function storyNarration(button){
 // Repository stills are unmodified Wikimedia Commons previews. Keep site
 // photographs distinct from period records and identify the date of the image.
 const storyStills={
+  1804:['Toussaint_Louverture_par_Pierre-Charles_Baquoy.jpg','Toussaint Louverture · 1802','Pierre-Charles Baquoy'],
+  1859:['Origin_of_Species_1859_title_page.jpg','On the Origin of Species · 1859',tr('Pembuat tidak diketahui','Unknown creator')],
+  1869:['Opening_of_the_Suez_Canal,_Port_Said,_1869.jpg','Port Said · 1869',tr('Fotografer tidak diketahui','Unknown photographer')],
+  1879:['Edison_Carbon_Bulb.jpg',tr('Lampu Edison · 2008','Edison bulb · 2008'),'Terren','by/2.0'],
+  1914:['SoldiersWWI.jpg','Somme · 1916','Royal Engineers No 1 Printing Company'],
+  1917:['Guardias_Rojos_junto_al_palacio_de_invierno,_otoño_de_1917.jpg','Petrograd · 1917','Albert Rhys Williams'],
+  1928:['Alexander_Fleming_1945.jpg','Alexander Fleming · 1945','Nobel Foundation'],
+  1945:['Hiroshima_peace_dome.jpg','Hiroshima · 2023','Ian G Shingler','by-sa/4.0'],
+  1947:['Gandhi_in_Mirzapur,_June_9,_1925.jpg','Gandhi · 1925',tr('Fotografer tidak diketahui','Unknown photographer')],
+  1953:['20251019_Replica_DNA_double_helix_model_Berlin_01.jpg',tr('Replika DNA · 2025','DNA replica · 2025'),'Flocci Nivis','by/4.0'],
+  2020:['Empty_Cannon_Street_London_lockdown.jpg','London · 2020','Matt01273','by-sa/4.0'],
   medina:["Green_Dome_at_the_Prophet's_Mosque,_Medina.jpg",tr('Masjid Nabawi · 2016','Prophet’s Mosque · 2016'),'Haseeb Malik 07','by-sa/4.0'],
   mecca:['Masjid_al-Haram_panorama.JPG',tr('Masjidil Haram · 2007','Great Mosque of Mecca · 2007'),'Bluemangoa2z','by/3.0'],
   wall:['Jerusalem_Western_Wall_Plaza_June_2010.jpg',tr('Tembok Barat · 2010','Western Wall · 2010'),'Miłośnik Podróży','by-sa/4.0'],
@@ -140,10 +151,8 @@ const worldStills={
   30:'church',105:'china',313:'117',476:'117',622:'medina',751:'books',
   800:'vatican',830:'books',1066:'1215',1206:'china',1258:'books',1324:'mecca',
   1347:'1215',1405:'java',1440:'bible',1453:'byz',1492:'bible',1517:'bible',
-  1543:'bible',1687:'bible',1789:'paris',1804:'1776',1825:'steam',1859:'steam',
-  1869:'egypt',1879:'paris',1914:'1903',1917:'1903',1928:'1903',1939:'aus',
-  1945:'aus',1947:'india',1953:'1969',1989:'berlin',1991:'screen',2007:'screen',
-  2020:'2026',2022:'2026'
+  1543:'bible',1687:'bible',1789:'paris',1825:'steam',1939:'aus',1989:'berlin',
+  1991:'screen',2007:'screen',2022:'2026'
 };
 function stillFor(clip){
   return clip.startsWith('faith-') ? faithStills[Number(clip.slice(6))] :
@@ -195,7 +204,7 @@ function storyPhotos(root,pause,relayout){
     const key=stillFor(stop.clip);
     // Use the curated still for the exact event or religious context. For
     // remaining world events, prefer a closer match from the archive.
-    if(!storyStills[stop.clip] && !stop.evidence){
+    if(!storyStills[stop.clip] && (!stop.evidence || ['faith-31','faith-32','faith-38','faith-41'].includes(stop.clip))){
       const result=await Promise.race([wikiSummary(stop.image),new Promise(r=>setTimeout(r,1500))]);
       if(request!==version)return;
       const src=safeImage(result?.thumb);

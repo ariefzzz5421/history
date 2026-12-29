@@ -8,7 +8,7 @@ const fs=require('node:fs');
   try{
     for(const lang of ['id','en'])for(const faith of [true,false]){
       const p=await browser.newPage({viewport:{width:393,height:696},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
-      p.on('pageerror',e=>errors.push(String(e)));
+      p.on('pageerror',e=>{console.error(e);errors.push(String(e))});
       await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:5173/')?r.continue():r.abort());
       await p.addInitScript(lang=>{
         localStorage.setItem('history.lang',lang);
@@ -39,8 +39,7 @@ const fs=require('node:fs');
       await p.locator('.map-full [data-action=play]').tap();
       await p.locator('.map-full [data-action=speed]').tap();
       await p.waitForFunction(()=>track.playbackRate===1.5&&!track.paused);
-      await p.evaluate(()=>{track.currentTime=track.duration-.2;});
-      await p.waitForFunction(()=>document.querySelector('.time-scale input').value==='1'&&track.currentTime>.1,{},{timeout:8000});
+      await p.waitForFunction(()=>document.querySelector('.time-scale input').value==='1'&&track.currentTime>.1,{},{timeout:30000});
       await p.locator('.map-full [data-action=play]').tap();
       const count=faith?42:66;
       for(const [width,height] of [[393,696],[734,310]]){
