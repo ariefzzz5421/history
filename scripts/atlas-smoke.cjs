@@ -53,6 +53,7 @@ const fs=require('node:fs');
           const wait=ms=>new Promise(r=>setTimeout(r,ms));
           const slider=get('.time-scale input');
           const bad=[];
+          if(get('.map-full').getBoundingClientRect().bottom>innerHeight+1)bad.push('controls below viewport');
           for(let i=0;i<count;i++){
             slider.value=i;
             slider.dispatchEvent(new Event('input'));
@@ -60,6 +61,15 @@ const fs=require('node:fs');
             for(let n=0;n<100&&!get('.story-photo.ready');n++)await wait(25);
             if(!get('.story-photo.ready img')?.naturalWidth){bad.push([i,'no image']);continue;}
             const photo=get('.story-photo').getBoundingClientRect();
+            if(getComputedStyle(get('.story-photo')).visibility!=='visible')bad.push([i,'hidden photo']);
+            const markers=[...document.querySelectorAll('.beacon,.beacon span,.kingdoms span')].filter(n=>getComputedStyle(n).visibility==='visible');
+            for(const [j,node] of markers.entries()){
+              const a=node.getBoundingClientRect();
+              for(const other of markers.slice(0,j)){
+                const b=other.getBoundingClientRect();
+                if(a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1)bad.push([i,'marker overlap',node.textContent,other.textContent]);
+              }
+            }
             for(const node of document.querySelectorAll('.beacon,.beacon span,.kingdoms span,.cinema-subtitle,.cinema-summary,.cinema-year,.deck-speed,.cinema-voice,.cinema-exit')){
               if(getComputedStyle(node).visibility==='hidden')continue;
               const a=node.getBoundingClientRect();
@@ -74,6 +84,17 @@ const fs=require('node:fs');
         console.log(lang,faith?'faith':'world',width,count,JSON.stringify(report));
         errors.push(...report);
         await p.screenshot({path:'screenshots/'+lang+'-'+faith+'-'+width+'.png'});
+        if(!faith && lang==='id'){
+          for(const y of [-1792,1903]){
+            await p.evaluate(y=>{
+              const slider=document.querySelector('.time-scale input');
+              slider.value=HISTORY.events.findIndex(e=>e.y===y)+1;
+              slider.dispatchEvent(new Event('input'));
+            },y);
+            await p.waitForTimeout(500);
+            await p.screenshot({path:'screenshots/'+y+'-'+width+'.png'});
+          }
+        }
       }
       await p.close();
     }

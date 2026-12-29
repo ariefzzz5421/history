@@ -129,7 +129,7 @@ const storyStills={
   '1776':['US-original-Declaration-1776.jpg',tr('Deklarasi · 1776','Declaration · 1776'),'Continental Congress'],
   '1903':['First_flight2.jpg','Wright Flyer · 1903','John T. Daniels'],
   '1969':['Buzz_Aldrin_Apollo_Spacesuit.jpg','Buzz Aldrin · 1969','Neil Armstrong / NASA'],
-  '2026':['ISS056-E-49686_-_View_of_Earth.jpg',tr('Bumi dari orbit · 2018','Earth from orbit · 2018'),'NASA Johnson Space Center']
+  '2026':['The_Earth_seen_from_Apollo_17.jpg','Apollo 17 · 1972','NASA / Apollo 17']
 };
 function stillCredit(item,holder){
   const [name,,author,license]=item;
@@ -157,7 +157,7 @@ const worldStills={
   1687:'bible',1825:'steam',1939:'aus',1989:'berlin',
   1991:'screen',2007:'screen',2022:'2026'
 };
-const pngStills=new Set(['1206', '1543', '1789', '1804', '1859', '1879', '1928', '2026', 'java', 'mecca', 'vatican']);
+const pngStills=new Set(['1206', '1543', '1789', '1804', '1859', '1879', '1928', 'java', 'mecca', 'vatican']);
 function stillPath(key){
   return 'assets/stills/'+key+(pngStills.has(String(key))?'.png':'.jpg');
 }
@@ -197,7 +197,7 @@ function storyPhotos(root,pause,relayout){
       legend.textContent=label;
       $('.story-content',dialog).replaceChildren(photo.cloneNode(),legend,holder);
       $('.story-heading',dialog).textContent=stop.title;
-      $('.story-period',dialog).textContent=[stop.era,stop.date,stop.evidence].filter(Boolean).join(' · ');
+      $('.story-period',dialog).textContent=[stop.era===stop.title?null:stop.era,stop.date,stop.evidence].filter(Boolean).join(' · ');
       $('.story-copy',dialog).textContent=stop.summary;
       $('.story-topic',dialog).textContent=tr('Baca sumber','Read source')+' ↗';
       $('.story-topic',dialog).href=article(stop.source||stop.image).url;

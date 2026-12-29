@@ -60,7 +60,7 @@
 .time-scale input[type=range]::-webkit-slider-thumb{width:19px;height:19px;box-shadow:0 0 0 5px #e6b45024}
 .time-scale div{display:flex;justify-content:space-between;font:.72rem var(--mono);color:var(--ink-2)}
 
-#faithJourney{margin-top:16px}
+#faithJourney:not(.map-full){margin-top:16px}
 .faith-focus{margin-top:18px}
 .faith-focus p{color:var(--ink-2);margin:8px 0 12px;max-width:80ch}
 #lanes button,.lane h3{display:flex;align-items:center;gap:8px}
@@ -361,7 +361,7 @@ body .experience-controls{display:none}
 @media(orientation:portrait){
   .map-full .atlas-window{flex-direction:column;padding-top:calc(52px + env(safe-area-inset-top))}
   .map-full .atlas-viewport{position:relative;inset:auto;width:100%;min-height:0}
-  .map-full .atlas-sheet{width:calc(155dvw * var(--zoom,1));margin:auto 0}
+  .map-full .atlas-sheet{width:calc(165dvw * var(--zoom,1));margin:auto 0}
   .map-full .atlas-window>.kingdoms{
     position:relative;display:flex;align-items:center;flex-wrap:wrap;
     justify-content:center;gap:6px;padding:8px 10px 0;flex:none
