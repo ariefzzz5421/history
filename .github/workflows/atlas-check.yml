@@ -1,0 +1,27 @@
+name: Check story playback
+on:
+  push:
+    branches: [codex/documentary-stories]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  atlas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright-core@1.56.1
+      - run: |
+          node dev.mjs 5173 &
+          trap 'kill $!' EXIT
+          node scripts/atlas-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: atlas-previews
+          path: screenshots/
+          if-no-files-found: ignore

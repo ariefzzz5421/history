@@ -1,8 +1,6 @@
 name: Render history narration
 on:
-  push:
-    branches: [codex/documentary-stories]
-    paths: ['scripts/narration.py', '.github/workflows/narration.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -34,12 +32,7 @@ jobs:
   bundle:
     needs: voice
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v4
         with:
           pattern: history-voice-*
@@ -50,11 +43,3 @@ jobs:
           name: history-voice
           path: assets/narration/
           if-no-files-found: error
-      - name: Add MP3 files to preview
-        run: |
-          test "$(find assets/narration -name '*.mp3' | wc -l)" -eq 216
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- assets/narration/*.mp3
-          git commit -m "Include 216 bilingual recordings with spoken dates"
-          git push origin HEAD:refs/heads/codex/documentary-stories

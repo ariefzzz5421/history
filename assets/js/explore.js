@@ -91,8 +91,8 @@ saveProgress = () => ({...saveHome(),...exploreState});
     onOpen:i=>steps[i].source?$('#tl [data-event="'+(i-1)+'"]').click():TM.goto(steps[i].y)
   });
   player.populate(steps.map(step=>{
-    const loc=locations[step.y];
-    return {loc,year:step.y,place:loc[2],region:loc[2],date:fmtYear(step.y),title:step.t,era:eras.find(e=>e.id===step.tag)?.name,subtitle:step.subtitle||step.t,summary:step.d,symbol:loc[2]==='Global'?'modern':step.tag};
+    const loc=locations[step.y], story=atlasStories[step.y];
+    return {loc,year:step.y,place:loc[2],region:loc[2],date:fmtYear(step.y),title:step.t,era:eras.find(e=>e.id===step.tag)?.name,subtitle:step.subtitle||step.t,summary:tr(story.id,story.en),image:story.image,source:step.source,clip:String(step.y),symbol:loc[2]==='Global'?'modern':step.tag};
   }));
   const activePowers=document.createElement('div');
   activePowers.className='period-powers';
@@ -151,6 +151,11 @@ saveProgress = () => ({...saveHome(),...exploreState});
     const obstacles=full || sheet.closest('.playing')?'.beacon,.beacon span':
       '.era-scene:not(.retiring) .landmark:not(.halo-only),.beacon,.beacon span,.atlas-pin:not([hidden])';
     const blocked=$$(obstacles,sheet).map(el=>local(el.getBoundingClientRect()));
+    const photo=$('.story-photo.ready:not(.obscured)',frame);
+    if(full && photo){
+      const [l,t,r,b]=local(photo.getBoundingClientRect());
+      blocked.push([l-12,t-8,r+12,b+8]);
+    }
     const sizes=Array.from(banners.children,el=>[el,el.offsetWidth,el.offsetHeight]);
     for(const [el,bw,bh] of sizes){
       const [lon,lat]=seats[el.dataset.power];

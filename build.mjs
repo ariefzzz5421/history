@@ -1,3 +1,4 @@
+import './scripts/check-stories.mjs';
 import {cp,readFile,writeFile,mkdir,access,readdir} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import assert from 'node:assert/strict';
