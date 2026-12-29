@@ -9,7 +9,7 @@ const fs=require('node:fs');
     for(const lang of ['id','en'])for(const faith of [true,false]){
       const p=await browser.newPage({viewport:{width:393,height:696},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
       p.on('pageerror',e=>errors.push(String(e)));
-      await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:5173/')?r.continue_():r.abort());
+      await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:5173/')?r.continue():r.abort());
       await p.addInitScript(lang=>{
         localStorage.setItem('history.lang',lang);
         sessionStorage.setItem('history.intro-seen','1');
