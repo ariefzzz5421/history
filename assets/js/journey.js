@@ -58,80 +58,6 @@ function snapshotLayer(root){
   };
 }
 
-// Narrate the same text as the subtitle. Story content currently uses tr(id,en),
-// even when another language is selected for the navigation.
-function storyNarration(button){
-  const synth=window.speechSynthesis;
-  const available=!!synth && !!window.SpeechSynthesisUtterance;
-  const lang=tr('id-ID','en-GB');
-  const music=document.querySelector('[data-music-audio]');
-  let enabled=available, active=null, watchdog, restoreMusic;
-  try{enabled=available && localStorage.getItem('history.narration')!=='off';}catch{}
-  function render(unavailable=false){
-    button.disabled=!available;
-    button.setAttribute('aria-pressed',String(enabled && !unavailable));
-    button.title=button.ariaLabel=unavailable||!available
-      ?tr('Suara narasi tidak tersedia','Narration unavailable')
-      :tr('Narasi cerita','Story narration');
-    button.innerHTML=icon(enabled && !unavailable?'voice':'silent');
-  }
-  function chooseVoice(){
-    const voices=synth.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.slice(0,2));
-    const score=v=>(/premium|enhanced|natural|neural/i.test(v.name)?8:0)
-      +(v.localService?4:0)+(v.lang===lang?2:0)+(v.default?1:0);
-    return voices.sort((a,b)=>score(b)-score(a))[0];
-  }
-  function stop(cancel=true){
-    if(!active)return;
-    active=null;
-    clearTimeout(watchdog);
-    if(cancel)synth.cancel();
-    restoreMusic?.();
-    restoreMusic=null;
-  }
-  function read(text,speed){
-    stop();
-    if(!enabled || !text)return;
-    const voice=chooseVoice();
-    if(!voice && synth.getVoices().length){render(true);return;}
-    const line=new SpeechSynthesisUtterance(text);
-    line.lang=voice?.lang || lang;
-    if(voice)line.voice=voice;
-    line.rate=.94*Math.sqrt(speed);
-    line.pitch=.96;
-    active=line;
-    render();
-    line.onstart=()=>{
-      if(active!==line || !music)return;
-      const volume=music.volume, muted=music.muted;
-      music.volume=volume*.25;
-      // iOS may leave volume under hardware control.
-      if(music.volume===volume)music.muted=true;
-      restoreMusic=()=>{music.volume=volume;music.muted=muted;};
-    };
-    function finish(failed){
-      if(active!==line)return;
-      stop(failed);
-      if(failed)render(true);
-    }
-    line.onend=()=>finish(false);
-    line.onerror=()=>finish(true);
-    // A missing speech service must never stall the timeline.
-    watchdog=setTimeout(()=>finish(true),Math.max(12000,text.length*150/line.rate));
-    try{synth.speak(line);}catch{finish(true);}
-  }
-  function toggle(){
-    enabled=!enabled;
-    try{localStorage.setItem('history.narration',enabled?'on':'off');}catch{}
-    if(!enabled)stop();
-    render();
-    return enabled;
-  }
-  render();
-  if(available)synth.getVoices();
-  return {read,stop,toggle,get busy(){return !!active;}};
-}
-
 // Geographic coordinates identify a reference location, not political boundaries.
 function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   const width=regional?930:1080, height=regional?444:432;
@@ -148,6 +74,15 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   ];
   root.innerHTML=`<div class="atlas-window">
     <div class="gilt" aria-hidden="true">${'<i></i>'.repeat(4)}</div>
+    <button class="story-photo" type="button" disabled aria-label="${tr('Perbesar gambar dan lihat kredit','Enlarge image and view credit')}"></button>
+    <dialog class="story-detail" aria-labelledby="story-heading">
+      <button type="button" aria-label="${tr('Tutup','Close')}">${icon('close')}</button>
+      <div class="story-content"></div>
+      <h3 class="story-heading" id="story-heading"></h3>
+      <div class="story-period"></div>
+      <p class="story-copy"></p>
+      <a class="story-topic" target="_blank" rel="noopener noreferrer"></a>
+    </dialog>
     <div class="atlas-viewport" tabindex="0" aria-label="${tr('Peta interaktif','Interactive map')}">
       <div class="atlas-sheet ${regional?'regional':'world'}" style="aspect-ratio:${width}/${height}">
         <div class="territories" aria-hidden="true"></div>
@@ -194,10 +129,11 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   </div>`;
   const voiceButton=$('.cinema-voice',root);
   const narration=storyNarration(voiceButton);
+  const photos=storyPhotos(root,pause,adjustLabels);
   const isFull=()=>root.classList.contains('map-full');
   const portrait=matchMedia('(orientation:portrait)');
   function narrate(){
-    if(timer && isFull())narration.read(stops[current].summary,speed);
+    if(timer && isFull())narration.read(stops[current].clip,speed);
   }
   voiceButton.onclick=()=>{
     if(narration.toggle())narrate();
@@ -280,6 +216,9 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     const now=performance.now();
     animate=animate && now-lastChange>120;
     lastChange=now;
+    narration.stop(true);
+    root.classList.remove('scene-ending');
+    elapsedBefore=0;
     current=index;
     const stop=stops[index];
     const before=[pin.offsetLeft,pin.offsetTop];
@@ -311,6 +250,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     $('.cinema-subtitle',dock).textContent=stop.subtitle||stop.title;
     $('.cinema-year',dock).textContent=stop.date;
     $('.cinema-summary',dock).textContent=stop.summary||'';
+    photos.show(stop);
     dock.classList.remove('dock-in'); void dock.offsetWidth; dock.classList.add('dock-in');
     // Moving the portrait key into its own row changes the viewport height.
     if(isFull() && portrait.matches)layoutBanners?.(true,true);
@@ -333,10 +273,22 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     if(!label)return;
     const room=view.getBoundingClientRect().right-pin.getBoundingClientRect().right;
     pin.classList.toggle('west',isFull()?room<label.offsetWidth+18:pin.offsetLeft>sheet.clientWidth-165);
+    const card=$('.story-photo',root);
+    if(isFull() && !portrait.matches && card.classList.contains('ready')){
+      const pos=pin.getBoundingClientRect(), title=label.getBoundingClientRect();
+      const edge=card.offsetWidth+36;
+      const left=Math.min(pos.left,title.left),right=Math.max(pos.right,title.right);
+      card.classList.toggle('on-right',left<edge);
+      card.classList.toggle('obscured',left<edge && right>view.clientWidth-edge);
+    }else card.classList.remove('on-right','obscured');
     relief?.layout();
     layoutBanners?.(isFull(),portrait.matches);
     const badges=$$(".kingdoms span,.era-scene:not(.retiring) .landmark:not(.halo-only)",sheet).map(el=>el.getBoundingClientRect());
     const overlap=label.getBoundingClientRect();
+    if(isFull()){
+      const dock=$('.cinema-dock',root);
+      badges.push({left:0,right:view.clientWidth,top:dock.offsetTop+$('.cinema-subtitle',dock).offsetTop-10,bottom:innerHeight});
+    }
     for(const el of $$('.itineraries text',sheet)){
       const rect=el.getBoundingClientRect();
       const near=Math.abs(el.getAttribute('x')/width*sheet.clientWidth-pin.offsetLeft)<56 &&
@@ -346,14 +298,27 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
         rect.bottom>overlap.top && rect.top<overlap.bottom)?'hidden':'visible';
     }
   }
+  let transitionStart=0;
   const progressFill=$('.cinema-progress i',root);
-  function momentMs(){return (root.classList.contains('map-full')?7000:3000)/speed;}
+  function momentMs(){
+    if(!isFull())return 3000/speed;
+    return Math.max(8000,(stops[current].summary||'').length*60)/speed;
+  }
   function tick(now){
     if(!timer)return;
-    const p=(elapsedBefore+now-startedAt)/momentMs();
-    progressFill.style.width=Math.min(p,1)*100+'%';
+    const elapsed=elapsedBefore+now-startedAt;
+    const p=narration.completed ? 1 :
+      narration.busy ? narration.fraction : elapsed/momentMs();
+    progressFill.style.width=clamp(p,0,1)*100+'%';
     if(p>=1 && !narration.busy){
       if(current===stops.length-1)return pause();
+      if(isFull() && !motion.matches){
+        if(!root.classList.contains('scene-ending')){
+          root.classList.add('scene-ending');
+          transitionStart=now;
+        }
+        if(now-transitionStart<400){raf=requestAnimationFrame(tick);return;}
+      }
       elapsedBefore=0; startedAt=now;
       onSelect(current+1);
       if(!timer)return;
@@ -362,6 +327,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   }
   function pause(){
     narration.stop();
+    root.classList.remove('scene-ending');
     if(!timer)return;
     elapsedBefore+=performance.now()-startedAt;
     cancelAnimationFrame(raf); raf=null;
@@ -376,7 +342,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     play.innerHTML=icon('pause');
     play.title=play.ariaLabel=tr('Jeda','Pause');
     root.classList.add('playing');
-    timer=true; startedAt=performance.now(); elapsedBefore=0;
+    timer=true; startedAt=performance.now();
     progressFill.style.width='0%';
     if(kenBurns?.playState==='paused')kenBurns.play();
     narrate();
@@ -438,17 +404,17 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   pin.onclick=()=>{pause();onOpen(current);};
   play.onclick=()=>{
     if(timer)return pause();
-    if(current===stops.length-1)onSelect(0);
+    if(current===stops.length-1 && (!isFull() || narration.completed || elapsedBefore>=momentMs()))onSelect(0);
     startPlayback();
   };
   const speedBtn=$('[data-action=speed]',root);
   speedBtn.onclick=()=>{
+    const now=performance.now(), old=speed;
     speed=speed===1?1.5:speed===1.5?2:1;
     speedBtn.textContent=speed+'×';
-    if(timer){
-      elapsedBefore=0;startedAt=performance.now();progressFill.style.width='0%';
-      narrate();
-    }
+    elapsedBefore=(elapsedBefore+(timer?now-startedAt:0))*old/speed;
+    startedAt=now;
+    narration.setSpeed(speed);
   };
   let frame;
   range.oninput=()=>{
@@ -473,6 +439,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     full.title=full.ariaLabel=on?tr('Kecilkan','Minimize'):tr('Layar penuh','Full view');
     full.setAttribute('aria-expanded',String(on));
     if(on){
+      photos.show(stops[current]);
       narrate();
       // Native fullscreen where supported; the fixed CSS overlay above is
       // the rock-solid fallback (iOS Safari blocks element fullscreen).
@@ -480,6 +447,9 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
       $('[data-action=exit]',root).focus({preventScroll:true});
     }else{
       pause();
+      photos.clear();
+      narration.stop(true);
+      elapsedBefore=0;
       view.style.removeProperty('--camera-space');
       if(document.fullscreenElement){try{await document.exitFullscreen();}catch(e){}}
       kenBurns?.cancel(); kenBurns=null;
@@ -497,7 +467,7 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     if(!document.fullscreenElement && root.classList.contains('map-full') && root.dataset.nativeFs) setFull(false);
     root.dataset.nativeFs=document.fullscreenElement?'1':'';
   });
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('map-full'))setFull(false);});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&isFull()&&!$('.story-detail',root).open)setFull(false);});
   function scale(next,point){
     cancelFlight();
     // Pinch around the touch midpoint even when the sheet is letterboxed.
@@ -573,6 +543,10 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
     scale(zoom*(e.ctrlKey?Math.exp(-e.deltaY*.01):1-Math.sign(e.deltaY)*.125),[e.clientX-r.left,e.clientY-r.top]);
   },{passive:false});
   scale(1);
+  // A failed remote still can return its portrait row to the map.
+  new ResizeObserver(()=>{
+    if(isFull() && portrait.matches && zoom===1){center(false);adjustLabels();}
+  }).observe($('.story-photo',root));
   let scrollFrame;
   view.addEventListener('scroll',()=>{
     if(!isFull() || scrollFrame)return;
@@ -595,5 +569,12 @@ function journey(root,{regional=false,routes=[],onSelect,onOpen,layoutBanners}){
   }).observe($('.atlas-window',root));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
   $('#menu').addEventListener('click',pause);
-  return {populate,show,pause};
+  function watch(index){
+    pause();
+    onSelect(index);
+    setFull(true);
+    root.classList.add('rotate-dismissed');
+    startPlayback();
+  }
+  return {populate,show,pause,watch};
 }

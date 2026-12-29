@@ -46,10 +46,10 @@ const records=`~9600 BC|0|A|Göbekli_Tepe|pillars tower|Göbekli Tepe|Komunitas 
 ~1546|2+|H|Christianity_in_Indonesia|melaka fort|Jalur maritim ke Maluku|Pelayaran dari Melaka membawa misionaris Katolik ke Maluku. Komunitas setempat kemudian juga berjumpa dengan gereja Protestan Belanda.|Maritime routes to Maluku|Voyages from Melaka brought Catholic missionaries to Maluku. Local communities later encountered Dutch Protestant churches.
 1933–1945|1|H|The_Holocaust|aus syn|Holocaust dan diaspora modern|Nazi dan kolaboratornya membunuh sekitar enam juta orang Yahudi. Penyintas membangun kembali kehidupan di berbagai negara.|Holocaust and modern diaspora|The Nazis and collaborators murdered about six million Jews. Survivors rebuilt lives across many countries.
 1962–1965|2|D|Second_Vatican_Council|peter melaka|Konsili Vatikan II|Gereja Katolik membahas pembaruan liturgi dan hubungan dengan agama lain dalam dunia modern.|Second Vatican Council|The Catholic Church addressed liturgical renewal and relations with other religions in the modern world.
-1926|3+|H|Nahdlatul_Ulama|demak kudus|Organisasi Islam modern|Ulama mendirikan Nahdlatul Ulama di Surabaya. Jaringan pesantren turut membentuk kehidupan sosial di Jawa Timur.|Modern Muslim associations|Scholars founded Nahdlatul Ulama in Surabaya. Boarding school networks helped shape social life in East Java.`.split('\n').map(row=>{
+1926|3+|H|Nahdlatul_Ulama|demak kudus|Organisasi Islam modern|Ulama mendirikan Nahdlatul Ulama di Surabaya. Jaringan pesantren turut membentuk kehidupan sosial di Jawa Timur.|Modern Muslim associations|Scholars founded Nahdlatul Ulama in Surabaya. Boarding school networks helped shape social life in East Java.`.split('\n').map((row,index)=>{
   const [date,lane,type,key,objects,id,desc,en,english]=row.split('|');
   const century=Math.ceil(parseInt(date.replace('~',''))/100)*(date.endsWith('BC')?-1:1);
-  return {date,year:parseInt(date.replace('~',''))*(date.endsWith('BC')?-1:1),lane:+lane[0],regional:lane.includes('+'),type,key,items:objects.split(' '),title:tr(id,en),text:tr(desc,english),century};
+  return {clip:'faith-'+index,date,year:parseInt(date.replace('~',''))*(date.endsWith('BC')?-1:1),lane:+lane[0],regional:lane.includes('+'),type,key,items:objects.split(' '),title:tr(id,en),text:tr(desc,english),century};
 }).sort((a,b)=>a.year-b.year);
 
 const routes=[
@@ -117,15 +117,17 @@ function focusRecord(i){
   player.show(i);
   const context=r.key==='id:Prasasti_Hantang'?tr('Konteks Jawa Timur','East Java context'):lanes[r.lane];
   $('.faith-focus').innerHTML=`<small>${context} · ${evidence[r.type]}</small><p>${r.text}</p>
-    <button class="tbtn">${tr('Artefak & sumber','Artifacts & sources')} ↗</button>`;
-  $('.faith-focus button').onclick=()=>openRecord(r);
+    <button class="tbtn" data-play-story>${tr('Putar cerita','Play story')} ▷</button>
+    <button class="tbtn" data-open-record>${tr('Artefak & sumber','Artifacts & sources')} ↗</button>`;
+  $('.faith-focus [data-open-record]').onclick=()=>openRecord(r);
+  $('.faith-focus [data-play-story]').onclick=()=>player.watch(i);
 }
 function renderLanes(selected,focus=0) {
   $('#lanes').innerHTML=filters.map((label,i)=>`<button class="tbtn ${selected===i?'on':''}" aria-pressed="${selected===i}" data-filter="${i}">${i?icon(i===5?'shrine':emblems[i-1]):''}${label}</button>`).join('');
   visible=records.filter(r=>selected===5?r.regional:!selected||r.lane===selected-1);
   player.populate(visible.map(r=>{
     const loc=locations[r.key];
-    return {loc,year:r.year,place:loc[2],region:loc[2],date:r.date,title:r.title,era:lanes[r.lane],subtitle:r.subtitle||r.title,summary:r.text,color:routes[r.lane][0],
+    return {loc,year:r.year,place:loc[2],region:loc[2],date:r.date,title:r.title,era:lanes[r.lane],subtitle:r.subtitle||r.title,summary:r.text,clip:r.clip,image:r.key,source:r.key,evidence:evidence[r.type],color:routes[r.lane][0],
       symbol:r.key==='id:Prasasti_Hantang'?'shrine':emblems[r.lane]};
   }));
   focusRecord(Number.isInteger(focus) && visible[focus]?focus:0);
@@ -145,6 +147,7 @@ function renderLanes(selected,focus=0) {
         </figure>
         <div><small>${r.date} · ${evidence[r.type]}</small>
         <h4>${r.title}</h4><p>${r.text}</p>
+        <button data-story="${visible.indexOf(r)}">${tr('Putar cerita','Play story')} ▷</button>
         <button data-record="${records.indexOf(r)}">${tr('Artefak & suasana','Artifacts & life')} →</button>
         ${source(r.key)}</div></article>`).join('')}</div>`;
     }).join('')}</div></div>`;
@@ -158,6 +161,8 @@ $('#lanes').onclick=e=>{
   $('#lanes [aria-pressed=true]').focus({preventScroll:true});
 };
 $('#parallel').onclick=e=>{
+  const button=e.target.closest('[data-story]');
+  if(button)return player.watch(Number(button.dataset.story));
   openRecord(records[e.target.dataset.record]);
 };
 function openRecord(r){
