@@ -6,8 +6,8 @@ const fs=require('node:fs');
   const errors=[];
   fs.mkdirSync('screenshots',{recursive:true});
   try{
-    for(const lang of ['id','en'])for(const faith of [true,false]){
-      const p=await browser.newPage({viewport:{width:393,height:696},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+    async function check(lang,faith){
+      const p=await browser.newPage({viewport:{width:393,height:696},hasTouch:true,isMobile:true,reducedMotion:lang==='id'?'no-preference':'reduce'});
       p.on('pageerror',e=>{console.error(e);errors.push(String(e))});
       await p.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:5173/')?r.continue():r.abort());
       await p.addInitScript(lang=>{
@@ -40,7 +40,10 @@ const fs=require('node:fs');
       await p.locator('.map-full [data-action=speed]').tap();
       await p.waitForFunction(()=>track.playbackRate===1.5&&!track.paused);
       await p.waitForFunction(()=>document.querySelector('.time-scale input').value==='1'&&track.currentTime>.1,{},{timeout:30000});
+      // Wake the controls that fade away after three seconds.
+      await p.touchscreen.tap(8,8);
       await p.locator('.map-full [data-action=play]').tap();
+      await p.emulateMedia({reducedMotion:'reduce'});
       const count=faith?42:66;
       for(const [width,height] of [[393,696],[734,310]]){
         await p.setViewportSize({width,height});
@@ -74,6 +77,7 @@ const fs=require('node:fs');
       }
       await p.close();
     }
+    for(const lang of ['id','en'])await Promise.all([check(lang,true),check(lang,false)]);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

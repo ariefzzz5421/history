@@ -79,6 +79,10 @@ function storyNarration(button){
 // Repository stills are unmodified Wikimedia Commons previews. Keep site
 // photographs distinct from period records and identify the date of the image.
 const storyStills={
+  1066:['Bayeux_Tapestry_scene57_Harold_death.jpg',tr('Sulaman Bayeux · 2013','Bayeux Tapestry · 2013'),'Myrabella'],
+  1206:['YuanEmperorAlbumGenghisPortrait.jpg',tr('Jenghis Khan · abad ke-14','Genghis Khan · 14th century'),tr('Pelukis tidak diketahui','Unknown artist')],
+  1543:['De_revolutionibus_orbium_coelestium.jpg','De revolutionibus','Nicolaus Copernicus'],
+  1789:['Prise_de_la_Bastille.jpg','Bastille · 1789','Jean-Pierre Houël'],
   1804:['Toussaint_Louverture_par_Pierre-Charles_Baquoy.jpg','Toussaint Louverture · 1802','Pierre-Charles Baquoy'],
   1859:['Origin_of_Species_1859_title_page.jpg','On the Origin of Species · 1859',tr('Pembuat tidak diketahui','Unknown creator')],
   1869:['Opening_of_the_Suez_Canal,_Port_Said,_1869.jpg','Port Said · 1869',tr('Fotografer tidak diketahui','Unknown photographer')],
@@ -108,7 +112,6 @@ const storyStills={
   iraq:['Ishtar_Gate_in_the_Pergamon_Museum_-.jpg',tr('Gerbang Ishtar · 2019','Ishtar Gate · 2019'),'Kurt Kaiser'],
   india:['The_great_sanchi_stupa_in_Madhya_Pradesh,_India.jpg','Sanchi · 2022','Yashashri Tulshiram Pattekar','by-sa/4.0'],
   steam:['Locomotion_No.1,_Darlington.jpg','Locomotion No. 1 · 2015','Kim Traynor','by-sa/4.0'],
-  paris:['Eiffel_tower_at_Exposition_Universelle,_Paris,_1889.jpg','Paris · 1889','Library of Congress / Neurdein (?) / trialsanderrors'],
   berlin:['BerlinWall-BrandenburgGate.jpg',tr('Tembok Berlin · 1989','Berlin Wall · 1989'),'Sue Ream','by/3.0'],
   screen:['First_Web_Server.jpg',tr('Server web pertama · 2005','First web server · 2005'),'Coolcaesar','by-sa/3.0'],
   pasai:['Makam_Sultan_Malik_As-Shalih_(Malikussaleh).jpg',tr('Makam Malik al-Salih · 2019','Tomb of Malik al-Salih · 2019'),'Iqbalhafidh','by-sa/4.0'],
@@ -149,11 +152,15 @@ const worldStills={
   '-563':'india','-550':'iraq','-508':'-776','-480':'-776','-331':'iraq',
   '-261':'india','-221':'china','-218':'117','-44':'117',
   30:'church',105:'china',313:'117',476:'117',622:'medina',751:'books',
-  800:'vatican',830:'books',1066:'1215',1206:'china',1258:'books',1324:'mecca',
+  800:'vatican',830:'books',1258:'books',1324:'mecca',
   1347:'1215',1405:'java',1440:'bible',1453:'byz',1492:'bible',1517:'bible',
-  1543:'bible',1687:'bible',1789:'paris',1825:'steam',1939:'aus',1989:'berlin',
+  1687:'bible',1825:'steam',1939:'aus',1989:'berlin',
   1991:'screen',2007:'screen',2022:'2026'
 };
+const pngStills=new Set(['1206', '1543', '1789', '1804', '1859', '1879', '1928', '2026', 'java', 'mecca', 'vatican']);
+function stillPath(key){
+  return 'assets/stills/'+key+(pngStills.has(String(key))?'.png':'.jpg');
+}
 function stillFor(clip){
   return clip.startsWith('faith-') ? faithStills[Number(clip.slice(6))] :
     storyStills[clip] ? clip : worldStills[clip];
@@ -215,7 +222,7 @@ function storyPhotos(root,pause,relayout){
     }
     const item=storyStills[key];
     const label=(key===stop.clip?'':tr('Konteks · ','Context · '))+item[1];
-    await present(stop,request,'/assets/stills/'+key+'.jpg',item,label);
+    await present(stop,request,'/'+stillPath(key),item,label);
   }
   function show(stop){
     clear();

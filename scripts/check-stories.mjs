@@ -18,10 +18,7 @@ for(const name of names){
     assert.ok((await stat(file)).size>10000,'Missing or short clip '+file);
   }
 }
-const {storyStills:stills,stillFor}=runInNewContext((await source('cinema'))+'\n({storyStills,stillFor})',{tr:id=>id});
+const {storyStills:stills,stillPath,stillFor}=runInNewContext((await source('cinema'))+'\n({storyStills,stillPath,stillFor})',{tr:id=>id});
 for(const name of names)assert.ok(stills[stillFor(String(name))], 'Missing illustration '+name);
-for(const year of Object.keys(stills)){
-
-  await stat('assets/stills/'+year+'.jpg');
-}
+for(const key of Object.keys(stills))await stat(stillPath(key));
 console.log('Checked',names.length*2,'narrations and',Object.keys(stills).length,'stills.');
